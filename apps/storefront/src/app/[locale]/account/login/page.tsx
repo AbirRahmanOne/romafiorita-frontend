@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/routing';
 import { api, ApiError } from '@/lib/api';
 
@@ -12,7 +11,6 @@ export default function LoginPage() {
   const t = useTranslations('account');
   const locale = useLocale();
   const router = useRouter();
-  const next = useSearchParams().get('next');
   const [mode, setMode] = useState<'signIn' | 'register'>('signIn');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +23,8 @@ export default function LoginPage() {
     try {
       if (mode === 'signIn') await api.accountLogin(form.email, form.password);
       else await api.accountRegister({ ...form, locale: locale === 'it' ? 'it' : 'en' });
+      // Read at submit time, not via useSearchParams(), so the page can prerender statically.
+      const next = new URLSearchParams(window.location.search).get('next');
       router.replace(next === 'checkout' ? '/checkout' : '/account');
     } catch (err) {
       const s = err instanceof ApiError ? err.status : 0;

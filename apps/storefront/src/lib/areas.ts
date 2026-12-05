@@ -10,7 +10,10 @@ const API = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 export async function getAreas(): Promise<DeliveryArea[]> {
   if (USE_MOCKS) return deliveryAreas;
   try {
-    const res = await fetch(`${API}/v1/delivery/areas`, { next: { revalidate: 300 } });
+    const res = await fetch(`${API}/v1/delivery/areas`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(10_000), // unreachable API must not hang the build
+    });
     if (!res.ok) return deliveryAreas;
     return ((await res.json()) as { items: DeliveryArea[] }).items;
   } catch {

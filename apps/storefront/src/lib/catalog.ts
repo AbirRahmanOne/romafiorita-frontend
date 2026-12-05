@@ -32,6 +32,8 @@ async function api<T>(path: string, fallback: T): Promise<T> {
   try {
     const res = await fetch(`${API}/v1/catalog${path}`, {
       next: { revalidate: REVALIDATE_SECONDS },
+      // Unreachable API must not hang the build (Collecting page data) — fall back instead.
+      signal: AbortSignal.timeout(10_000),
     });
     return res.ok ? ((await res.json()) as T) : fallback;
   } catch {
