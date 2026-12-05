@@ -17,11 +17,17 @@ const RANGES = ['7 days', '28 days', '90 days'];
 
 /** Tiny sparkline path from a position + recent change. */
 function sparkPath(pos: number, change: number) {
-  const pts = Array.from({ length: 12 }, (_, i) => pos + change * (1 - i / 11) + (((i * 29) % 7) - 3) * 0.15);
+  const pts = Array.from(
+    { length: 12 },
+    (_, i) => pos + change * (1 - i / 11) + (((i * 29) % 7) - 3) * 0.15,
+  );
   const min = Math.min(...pts);
   const max = Math.max(...pts);
   return pts
-    .map((v, i) => `${i ? 'L' : 'M'}${((i / 11) * 100).toFixed(1)} ${(3 + ((v - min) / (max - min || 1)) * 22).toFixed(1)}`)
+    .map(
+      (v, i) =>
+        `${i ? 'L' : 'M'}${((i / 11) * 100).toFixed(1)} ${(3 + ((v - min) / (max - min || 1)) * 22).toFixed(1)}`,
+    )
     .join(' ');
 }
 
@@ -68,9 +74,15 @@ export function Insights() {
       </div>
 
       {tab !== 'SEO' ? (
-        <div className="card p-12 text-center text-sm text-muted">{tab} insights are not connected yet.</div>
+        <div className="card p-12 text-center text-sm text-muted">
+          {tab} insights are not connected yet.
+        </div>
       ) : isLoading || !data ? (
         <Skeleton className="h-96" />
+      ) : data.connected === false ? (
+        <div className="card p-12 text-center text-sm text-muted">
+          SEO insights are not connected yet.
+        </div>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,25 +97,72 @@ export function Insights() {
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={chartData} margin={{ top: 16, right: 8, left: -8, bottom: 0 }}>
                   <CartesianGrid stroke="#eef0f4" vertical={false} />
-                  <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={11} stroke="#9ca3af" />
-                  <YAxis yAxisId="l" tickLine={false} axisLine={false} fontSize={11} stroke="#9ca3af" width={32} />
-                  <YAxis yAxisId="r" orientation="right" tickLine={false} axisLine={false} fontSize={11} stroke="#9ca3af" width={40} />
+                  <XAxis
+                    dataKey="day"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                    stroke="#9ca3af"
+                  />
+                  <YAxis
+                    yAxisId="l"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                    stroke="#9ca3af"
+                    width={32}
+                  />
+                  <YAxis
+                    yAxisId="r"
+                    orientation="right"
+                    tickLine={false}
+                    axisLine={false}
+                    fontSize={11}
+                    stroke="#9ca3af"
+                    width={40}
+                  />
                   <Tooltip />
-                  <Line yAxisId="l" type="monotone" dataKey="clicks" stroke="#2563eb" strokeWidth={2.5} dot={false} />
-                  <Line yAxisId="r" type="monotone" dataKey="impressions" stroke="#a9c6fb" strokeWidth={2} dot={false} />
+                  <Line
+                    yAxisId="l"
+                    type="monotone"
+                    dataKey="clicks"
+                    stroke="#2563eb"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
+                  <Line
+                    yAxisId="r"
+                    type="monotone"
+                    dataKey="impressions"
+                    stroke="#a9c6fb"
+                    strokeWidth={2}
+                    dot={false}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
 
-            <div className="card flex flex-col gap-2 p-5">
-              <span className="font-semibold">Site health</span>
-              <Row label="Indexed pages" value={`${data.health.indexed} / ${data.health.total}`} good />
-              <Row label="Crawl errors" value={String(data.health.crawl_errors)} warn />
-              {data.health.vitals.map((v) => (
-                <Row key={v.k} label={`${v.k} ${v.v}`} value={v.ok ? 'Good' : 'Needs work'} good={v.ok} warn={!v.ok} />
-              ))}
-              <Row label="Sitemap" value={data.health.sitemap} good />
-            </div>
+            {data.health ? (
+              <div className="card flex flex-col gap-2 p-5">
+                <span className="font-semibold">Site health</span>
+                <Row
+                  label="Indexed pages"
+                  value={`${data.health.indexed} / ${data.health.total}`}
+                  good
+                />
+                <Row label="Crawl errors" value={String(data.health.crawl_errors)} warn />
+                {data.health.vitals.map((v) => (
+                  <Row
+                    key={v.k}
+                    label={`${v.k} ${v.v}`}
+                    value={v.ok ? 'Good' : 'Needs work'}
+                    good={v.ok}
+                    warn={!v.ok}
+                  />
+                ))}
+                <Row label="Sitemap" value={data.health.sitemap} good />
+              </div>
+            ) : null}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
@@ -183,13 +242,28 @@ export function Insights() {
                     <tr key={k.kw} className="border-t border-[#eef0f4]">
                       <td className="px-4 py-2 font-medium">{k.kw}</td>
                       <td className="px-3 py-2">{k.lang}</td>
-                      <td className="px-3 py-2 text-right font-bold tabular-nums">{k.pos.toFixed(1)}</td>
-                      <td className="px-3 py-2 text-right font-semibold tabular-nums" style={{ color }}>
+                      <td className="px-3 py-2 text-right font-bold tabular-nums">
+                        {k.pos.toFixed(1)}
+                      </td>
+                      <td
+                        className="px-3 py-2 text-right font-semibold tabular-nums"
+                        style={{ color }}
+                      >
                         {up ? '▲' : '▼'} {Math.abs(k.change).toFixed(1)}
                       </td>
                       <td className="px-3 py-2">
-                        <svg width="110" height="28" viewBox="0 0 100 28" preserveAspectRatio="none">
-                          <path d={sparkPath(k.pos, k.change)} fill="none" stroke={color} strokeWidth="1.6" />
+                        <svg
+                          width="110"
+                          height="28"
+                          viewBox="0 0 100 28"
+                          preserveAspectRatio="none"
+                        >
+                          <path
+                            d={sparkPath(k.pos, k.change)}
+                            fill="none"
+                            stroke={color}
+                            strokeWidth="1.6"
+                          />
                         </svg>
                       </td>
                     </tr>
@@ -204,11 +278,23 @@ export function Insights() {
   );
 }
 
-function Row({ label, value, good, warn }: { label: string; value: string; good?: boolean; warn?: boolean }) {
+function Row({
+  label,
+  value,
+  good,
+  warn,
+}: {
+  label: string;
+  value: string;
+  good?: boolean;
+  warn?: boolean;
+}) {
   return (
     <div className="flex items-center justify-between border-b border-[#eef0f4] py-2 text-sm">
       <span className="text-[#374151]">{label}</span>
-      <span className={`font-semibold ${warn ? 'text-[#b45309]' : good ? 'text-[#16a34a]' : ''}`}>{value}</span>
+      <span className={`font-semibold ${warn ? 'text-[#b45309]' : good ? 'text-[#16a34a]' : ''}`}>
+        {value}
+      </span>
     </div>
   );
 }

@@ -8,13 +8,22 @@ describe('computeQuote', () => {
     expect(q.total_cents).toBe(9800); // standard delivery, no time fee
   });
 
-  it('adds the exact-time fee', () => {
+  it('adds the midnight fee as a time fee', () => {
     const q = computeQuote({
       items: [{ variant_id: 'rosa-classica-standard', quantity: 1 }],
-      delivery_type: 'exact',
+      delivery_type: 'midnight',
     });
     expect(q.time_fee_cents).toBe(900);
     expect(q.total_cents).toBe(q.subtotal_cents + 900);
+  });
+
+  it('prices the standard shift (0 allowed)', () => {
+    const q = computeQuote({
+      items: [{ variant_id: 'rosa-classica-standard', quantity: 1 }],
+      delivery_shift: 'EVENING',
+    });
+    expect(q.delivery_cents).toBe(0);
+    expect(q.time_fee_cents).toBe(0);
   });
 
   it('includes add-on prices per unit', () => {

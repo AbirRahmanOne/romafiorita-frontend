@@ -22,7 +22,7 @@
     "titleLead": "Manda amore in Italia,",
     "titleAccent": "da qualsiasi parte",
     "titleRest": "del mondo.",
-    "subtitle": "In giornata, al minuto esatto che scegli — e una foto del bouquet reale su WhatsApp prima che lasci il nostro laboratorio.",
+    "subtitle": "Mattina, sera o esattamente a mezzanotte — e una foto del bouquet reale su WhatsApp prima che lasci il nostro laboratorio.",
     "sendFlowers": "Invia fiori",
     "howItWorks": "Come funziona",
     "trust": "Prezzi tutto incluso · consegna compresa · una foto prima di ogni consegna",
@@ -33,9 +33,8 @@
     "deliverPlaceholder": "CAP · città",
     "date": "Data",
     "dateToday": "Oggi",
-    "timeInItaly": "Ora in Italia",
     "showBouquets": "Mostra i bouquet",
-    "localNote": "Le {romeTime} in Italia sono le {localTime} a {localCity} — ora tua. Mostriamo solo ciò che possiamo davvero consegnare in quel momento."
+    "areasLabel": "Consegniamo a"
   },
   "promises": {
     "heading": "Perché chi invia dall'estero si fida di noi",
@@ -45,8 +44,8 @@
         "body": "Vedi il bouquet reale su WhatsApp e per email."
       },
       "minute": {
-        "title": "Al minuto esatto",
-        "body": "±15 minuti a {city}, o ti rimborsiamo il supplemento orario."
+        "title": "Mezzanotte in punto",
+        "body": "Una sorpresa esattamente alle 00:00 a {city}."
       },
       "price": {
         "title": "Prezzi tutto incluso",
@@ -67,13 +66,7 @@
     "from": "da",
     "sizes": "{count, plural, one {# misura} other {# misure}}",
     "addToBasket": "Aggiungi al carrello",
-    "added": "{name} aggiunto · consegna compresa",
-    "filters": {
-      "all": "Tutti",
-      "Roses": "Rose",
-      "Seasonal": "Di stagione",
-      "Dried": "Secchi"
-    }
+    "added": "{name} aggiunto · consegna compresa"
   },
   "photoPromise": {
     "eyebrow": "La nostra prima promessa",
@@ -95,28 +88,29 @@
         "body": "del bouquet esatto che terrà in mano, di solito entro un'ora."
       },
       "delivered": {
-        "title": "Consegnato al tuo minuto",
+        "title": "Consegnato quando hai scelto",
         "body": "e ti avvisiamo nell'istante in cui lo riceve."
       }
     }
   },
   "exactTime": {
-    "eyebrow": "Sorpresa al minuto esatto · {city}",
+    "eyebrow": "Sorpresa di mezzanotte · {city}",
     "titleLead": "Compleanno a mezzanotte?",
-    "titleAccent": "Scegli il minuto.",
-    "body": "Qualsiasi fascia di 15 minuti dalle 07:00 alle 23:45, una finestra di 2 ore o un momento speciale. I nostri rider arrivano entro ±15 minuti — o il supplemento orario torna indietro automaticamente.",
-    "bookTime": "Prenota un orario",
-    "selected": "Scelto",
-    "booked": "Occupato",
-    "zones": "{romeTime} Italia · {localTime} {localCity} · {nyTime} New York · {dhakaTime} Dhaka"
+    "titleAccent": "Alle 00:00 in punto.",
+    "body": "I nostri rider suonano il campanello esattamente a mezzanotte, all’inizio del giorno che scegli. Prenota entro le {cutoff} del giorno prima.",
+    "bookTime": "Prenota la mezzanotte",
+    "night": "Notte tra {from} e {to}, ore 00:00",
+    "fee": "Supplemento mezzanotte: {price}",
+    "full": "Questa notte è al completo — scegli un’altra data al pagamento.",
+    "zones": "00:00 Italia · {others}"
   },
   "reviews": {
     "heading": "Recensito da chi invia dall'estero",
     "empty": "Le recensioni dei mittenti verificati appariranno qui."
   },
   "cities": {
-    "eyebrow": "Consegniamo a · in giornata a {city}, il giorno dopo ovunque",
-    "allItaly": "tutta Italia"
+    "eyebrow": "Consegniamo a · con i nostri rider a {city}",
+    "contact": "La tua zona non c’è? Contattaci"
   },
   "faq": {
     "floristEyebrow": "Fiorista a disposizione",
@@ -132,8 +126,8 @@
         "a": "Sì — i prezzi sono in euro e la tua banca converte. Carte, Apple Pay, Google Pay e PayPal funzionano da qualsiasi paese."
       },
       "exact": {
-        "q": "Quanto è preciso l'“orario esatto”?",
-        "a": "A {city} i nostri rider arrivano entro 15 minuti prima o dopo l'orario prenotato. Se siamo in ritardo, il supplemento orario viene rimborsato automaticamente."
+        "q": "Potete consegnare a un orario esatto?",
+        "a": "Consegniamo in una fascia mattutina o serale, oppure esattamente a mezzanotte a {city}. Desideri un altro orario esatto? Contattaci prima di effettuare l’ordine."
       },
       "notHome": {
         "q": "E se non è in casa?",
@@ -144,8 +138,12 @@
         "a": "I fiori variano un po' con la stagione; manteniamo sempre stile, colori e valore — e vedi il bouquet vero nella tua foto prima della consegna."
       },
       "cutoff": {
-        "q": "Qual è l'orario limite per la consegna in giornata?",
-        "a": "Ordina entro l'orario limite mostrato al pagamento per la zona del destinatario; gli ordini successivi partono il giorno dopo."
+        "q": "Qual è l’orario limite per la consegna in giornata?",
+        "a": "Gli ordini in giornata vanno effettuati prima dell’orario limite e prima dell’inizio della fascia. La sorpresa di mezzanotte va prenotata entro l’orario limite del giorno prima."
+      },
+      "areas": {
+        "q": "In quali zone di Roma consegnate?",
+        "a": "{areas}. La tua zona non c’è? Contattaci prima di ordinare."
       }
     }
   },
@@ -156,15 +154,30 @@
     "occasionTitle": "{occasion}"
   },
   "delivery": {
-    "typeStandard": "Standard — in qualsiasi momento del giorno",
-    "typeWindow": "Finestra di 2 ore",
-    "typeExact": "Orario esatto (±15 min)",
-    "typeCourier": "Corriere il giorno dopo",
-    "noSlots": "Nessuna fascia in giornata per questa zona — scegli il corriere per il giorno dopo.",
-    "zoneRome": "Consegna in giornata disponibile a {city}",
-    "zoneNational": "Consegna in scatola il giorno dopo con corriere",
+    "area": "Zona di consegna",
+    "areaPlaceholder": "Scegli la zona di Roma",
+    "areaMissing": "La tua zona non c’è? Contattaci",
+    "date": "Data di consegna",
+    "typeLegend": "Tipo di consegna",
+    "standardTitle": "Consegna standard",
+    "standardDesc": "Scegli data + Mattina/Sera",
+    "midnightTitle": "Sorpresa di mezzanotte",
+    "midnightDesc": "Alle 00:00 in punto",
+    "night": "Notte tra {from} e {to}, ore 00:00",
+    "exactNote": "Desideri un altro orario esatto? Contattaci prima di effettuare l’ordine.",
+    "contactUs": "Contattaci",
+    "shiftLegend": "Fascia oraria",
+    "shiftMORNING": "Mattina",
+    "shiftEVENING": "Sera",
+    "shiftLabel": "{name} {start}–{end}",
+    "fee": "+{price}",
+    "full": "Al completo",
+    "closed": "Non più prenotabile",
+    "blocked": "Non consegniamo in questa data — scegli un altro giorno.",
+    "midnightFull": "Questa notte è al completo — scegli un’altra data.",
+    "midnightClosed": "Troppo tardi per questa notte — prenota entro le {time} del giorno prima.",
     "checking": "Verifica in corso…",
-    "invalidPostcode": "Inserisci un CAP italiano valido."
+    "loadError": "Non siamo riusciti a caricare le opzioni di consegna. Riprova."
   },
   "product": {
     "tiers": {
@@ -186,13 +199,17 @@
     "postcode": "CAP del destinatario",
     "date": "Data di consegna",
     "timeType": "Tipo di consegna",
-    "slot": "Scegli una fascia di 15 minuti",
     "trustPhoto": "Una foto prima che lasci il laboratorio",
     "trustAllIn": "Prezzo tutto incluso, consegna compresa",
     "trustOnTime": "In orario, o ti rimborsiamo il supplemento",
     "detailsTitle": "Dettagli",
     "substitution": "I fiori variano con la stagione; manteniamo sempre stile, colori e valore.",
-    "relatedTitle": "Potresti anche inviare"
+    "relatedTitle": "Potresti anche inviare",
+    "perfectFor": "Perfetto per",
+    "moreFor": "Altro per {occasion}",
+    "backTo": "Torna a {occasion}",
+    "backToAll": "Torna a tutte le occasioni",
+    "crumbOccasions": "Occasioni"
   },
   "cart": {
     "title": "Il tuo carrello",
@@ -220,7 +237,11 @@
       "payment": "Pagamento"
     },
     "recipientName": "Nome del destinatario",
-    "street": "Indirizzo",
+    "street": "Via e numero civico",
+    "recipientPhone": "Telefono del destinatario",
+    "recipientPhoneHint": "Il fattorino chiama solo se non trova l’indirizzo. Non roviniamo la sorpresa.",
+    "deliveryNotes": "Citofono, piano, interno (facoltativo)",
+    "deliveryNotesHint": "Es. “Citofono: Rossi, scala B, 3° piano”. Aiuta il fattorino a entrare.",
     "postcode": "CAP",
     "addressType": "Tipo di indirizzo",
     "addressTypes": {
@@ -232,7 +253,7 @@
     },
     "date": "Data di consegna",
     "timeType": "Tipo di consegna",
-    "slot": "Fascia oraria",
+    "slot": "Consegna",
     "senderLocalTime": "Sono le {localTime} ora tua ({localCity}).",
     "senderName": "Il tuo nome",
     "senderEmail": "La tua email",
@@ -240,7 +261,17 @@
     "placeOrder": "Paga in sicurezza",
     "testMode": "Modalità test: nessuna chiave Stripe reale configurata. Il pagamento è simulato per questa demo.",
     "payWithStripe": "Pagamenti gestiti da Stripe · Sull'estratto conto apparirà ROMAFIORITA.",
-    "simulatePay": "Paga (test)"
+    "simulatePay": "Paga (test)",
+    "city": "Città",
+    "errors": {
+      "area_unavailable": "Non consegniamo in quella zona — scegline un’altra o contattaci.",
+      "postcode_not_in_area": "Quel CAP non appartiene alla zona scelta — controlla la zona o l’indirizzo.",
+      "shift_full": "Quella consegna è appena andata al completo — scegli un’altra fascia o data.",
+      "date_unavailable": "Non consegniamo in quella data — scegli un altro giorno.",
+      "cutoff_passed": "È troppo tardi per prenotare quella consegna — scegli una fascia o una data successiva.",
+      "shift_required": "Scegli Mattina o Sera.",
+      "generic": "Qualcosa è andato storto con il tuo ordine. Riprova."
+    }
   },
   "confirmation": {
     "title": "Ordine confermato",
@@ -251,14 +282,21 @@
   "track": {
     "title": "Traccia l'ordine {number}",
     "notFound": "Non abbiamo trovato questo ordine.",
-    "photoPending": "La foto del bouquet apparirà qui prima della consegna.",
-    "slot": "Fascia di consegna",
+    "slot": "Consegna",
     "status": {
       "awaiting": "In attesa di foto",
       "photo-sent": "Foto inviata",
       "approved": "Approvato",
       "out-for-delivery": "In consegna",
-      "delivered": "Consegnato"
+      "delivered": "Consegnato",
+      "new": "Ordine ricevuto",
+      "accepted": "Accettato",
+      "awaiting-photo": "In attesa di foto",
+      "declined": "Rifiutato",
+      "refunded": "Rimborsato",
+      "cancelled": "Annullato",
+      "partially-refunded": "Rimborsato in parte",
+      "problem": "Richiede attenzione"
     }
   },
   "pay": {
@@ -327,12 +365,12 @@
     "rome": {
       "eyebrow": "In giornata con i nostri rider",
       "title": "Consegna fiori a {city}",
-      "intro": "Ordina da qualsiasi parte del mondo e consegniamo a mano a {city} in giornata — in fasce di 15 minuti dalle 07:00 alle 23:45, con la foto del bouquet reale prima della partenza. Prezzi tutto incluso, consegna compresa.",
+      "intro": "Ordina da qualsiasi parte del mondo e consegniamo a mano a {city} — in una fascia mattutina o serale, oppure esattamente a mezzanotte — con la foto del bouquet reale prima della partenza. Prezzi tutto incluso, consegna compresa.",
       "areasTitle": "I quartieri che copriamo"
     },
     "area": {
       "title": "Consegna fiori a {area}, {city}",
-      "intro": "Invia fiori freschi a {area}, a {city}, oggi stesso. I nostri rider consegnano in tutta la zona in fasce orarie esatte di 15 minuti, e ricevi la foto del bouquet prima che arrivi."
+      "intro": "Invia fiori freschi a {area}, a {city}. I nostri rider consegnano in tutta la zona in una fascia mattutina o serale, e ricevi la foto del bouquet prima che arrivi."
     },
     "city": {
       "title": "Consegna fiori a {city}",
@@ -354,14 +392,15 @@
     "delivery": {
       "title": "Consegna",
       "lead": "Prezzi tutto incluso, consegna compresa. Inviamo una foto del bouquet reale prima della partenza — così sai esattamente cosa arriva.",
-      "romeTitle": "In giornata a {city}",
-      "romeBody": "I nostri rider consegnano in tutta {city} in giornata, in fasce esatte di 15 minuti dalle 07:00 alle 23:45. Scegli Standard (in qualsiasi momento della giornata), una finestra di 2 ore oppure un orario esatto — i costi della finestra e dell’orario esatto sono indicati per la tua zona al momento del pagamento.",
-      "nationalTitle": "Il giorno successivo in tutta Italia",
-      "nationalBody": "Ovunque altrove in Italia, i bouquet vengono confezionati per arrivare freschi e consegnati il giorno successivo tramite corriere. Scegli tu la data di consegna.",
-      "cutoffTitle": "Orario limite per la consegna in giornata",
-      "cutoffBody": "Ordina prima dell’orario limite giornaliero per {city} per ottenere la consegna in giornata. L’orario limite esatto ed eventuali costi orari per la zona del destinatario vengono confermati al momento del pagamento.",
+      "romeTitle": "Consegna a {city}",
+      "romeBody": "I nostri rider consegnano in tutta {city}. Scegli la consegna Standard — una data e una fascia Mattina o Sera — oppure la Sorpresa di mezzanotte alle 00:00 in punto. Orari delle fasce ed eventuale costo di consegna sono indicati al momento del pagamento.",
+      "cutoffTitle": "Orari limite",
+      "cutoffBody": "Gli ordini in giornata vanno effettuati prima dell’orario limite giornaliero per {city} e prima dell’inizio della fascia. La sorpresa di mezzanotte va prenotata entro l’orario limite del giorno prima. Gli orari esatti vengono confermati al momento del pagamento.",
       "photoTitle": "Una foto prima della partenza",
-      "photoBody": "Prima di ogni consegna inviamo al mittente una foto del bouquet finito via WhatsApp ed email."
+      "photoBody": "Prima di ogni consegna inviamo al mittente una foto del bouquet finito via WhatsApp ed email.",
+      "areasTitle": "Le zone che serviamo a {city}",
+      "areasBody": "La tua zona non c’è? Contattaci prima di ordinare — faremo il possibile.",
+      "areasContact": "Contattaci"
     },
     "faq": {
       "title": "Domande frequenti",
@@ -375,7 +414,7 @@
       "trustTitle": "Perché le persone si fidano di noi",
       "trust1": "Una foto del bouquet reale prima della consegna.",
       "trust2": "Prezzi tutto incluso — consegna compresa, nessuna sorpresa.",
-      "trust3": "Consegna puntuale, fino alla fascia esatta di 15 minuti a Roma."
+      "trust3": "Consegna puntuale: mattina, sera o esattamente a mezzanotte a Roma."
     },
     "contact": {
       "title": "Contattaci",
@@ -404,5 +443,94 @@
       "body": "Non siamo riusciti a caricare questa pagina. Riprova.",
       "retry": "Riprova"
     }
+  },
+  "listing": {
+    "home": "Home",
+    "occasions": "Occasioni",
+    "allTitle": "Tutte le occasioni",
+    "allIntro": "Ogni bouquet, pianta e regalo: scegli per occasione o filtra per prezzo, fiore e stile. Prezzi tutto incluso, consegna compresa.",
+    "seoAllTitle": "Fiori per Ogni Occasione — Consegna a Roma e in Italia | Roma Fiorita",
+    "seoAllDescription": "Sfoglia tutti i bouquet e le piante. Prezzi tutto incluso, consegna in giornata a Roma, il giorno dopo in tutta Italia.",
+    "results": "{count, plural, one {# bouquet} other {# bouquet}}",
+    "chipsLabel": "Per occasione",
+    "all": "Tutte",
+    "filterSort": "Filtra e ordina",
+    "filters": "Filtri",
+    "close": "Chiudi",
+    "occasion": "Occasione",
+    "price": "Prezzo",
+    "minPrice": "Min (€)",
+    "maxPrice": "Max (€)",
+    "rangeUnder": "Sotto {price}",
+    "rangeBetween": "{min}–{max}",
+    "rangeOver": "{price}+",
+    "flowerType": "Tipo di fiore",
+    "arrangement": "Composizione",
+    "delivery": "Consegna",
+    "sameDay": "In giornata a Roma",
+    "exactTime": "Orario esatto disponibile",
+    "sort": "Ordina per",
+    "sorts": {
+      "featured": "In evidenza",
+      "best_sellers": "Più venduti",
+      "price_asc": "Prezzo: dal più basso",
+      "price_desc": "Prezzo: dal più alto",
+      "newest": "Novità"
+    },
+    "activeFilters": "Filtri attivi",
+    "remove": "Rimuovi {label}",
+    "clearAll": "Azzera tutto",
+    "showResults": "{count, plural, one {Mostra # risultato} other {Mostra # risultati}}",
+    "loadMore": "Mostra altri",
+    "pagination": "Pagine",
+    "pageN": "Pagina {n}",
+    "emptyTitle": "Nessun bouquet corrisponde ai filtri",
+    "clearFilters": "Azzera i filtri",
+    "seeAll": "Vedi tutte le occasioni",
+    "errorTitle": "Non siamo riusciti a caricare i bouquet",
+    "retry": "Riprova",
+    "seasonal": "Di stagione",
+    "from": "da"
+  },
+  "account": {
+    "title": "Il mio account",
+    "signIn": "Accedi",
+    "createAccount": "Crea account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "Almeno 8 caratteri",
+    "name": "Nome e cognome",
+    "submitSignIn": "Accedi",
+    "submitRegister": "Crea account",
+    "haveAccount": "Hai già un account? Accedi",
+    "noAccount": "Prima volta qui? Crea un account",
+    "invalid": "Email o password errata.",
+    "forgotLink": "Hai dimenticato la password?",
+    "forgotTitle": "Reimposta la password",
+    "forgotIntro": "Inserisci la tua email: ti invieremo un link per scegliere una nuova password.",
+    "forgotSubmit": "Invia il link",
+    "forgotSent": "Se esiste un account con questa email, il link è in arrivo. Vale 30 minuti.",
+    "resetTitle": "Scegli una nuova password",
+    "resetSubmit": "Salva la nuova password",
+    "newPassword": "Nuova password",
+    "confirmPassword": "Conferma la nuova password",
+    "mismatch": "Le due password non coincidono.",
+    "resetInvalid": "Il link non è valido o è scaduto. Richiedine uno nuovo.",
+    "resetDone": "Password aggiornata. Ora puoi accedere.",
+    "backToSignIn": "Torna all'accesso",
+    "taken": "Esiste già un account con questa email.",
+    "error": "Qualcosa è andato storto. Riprova.",
+    "signOut": "Esci",
+    "welcome": "Ciao, {name}",
+    "orders": "I miei ordini",
+    "noOrders": "Nessun ordine. Gli ordini fatti da loggato compaiono qui.",
+    "track": "Traccia",
+    "total": "Totale",
+    "loading": "Caricamento…",
+    "backToOrders": "Torna ai miei ordini",
+    "retry": "Riprova",
+    "checkoutBanner": "Hai un account? Accedi per collegare questo ordine.",
+    "checkoutSignedIn": "Accesso come {email}. L'ordine comparirà nel tuo account.",
+    "orderNotFound": "Non abbiamo trovato questo ordine."
   }
 }

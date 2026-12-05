@@ -13,7 +13,10 @@ export function BulkPriceDialog({ onClose }: { onClose: () => void }) {
   const preview = bulk.data?.preview;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(17,24,39,0.55)] p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(17,24,39,0.55)] p-4"
+      onClick={onClose}
+    >
       <div
         className="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-surface p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -22,7 +25,12 @@ export function BulkPriceDialog({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">Bulk price edit</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="h-9 w-9 rounded-lg border border-card">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="h-9 w-9 rounded-lg border border-card"
+          >
             ✕
           </button>
         </div>
@@ -72,8 +80,12 @@ export function BulkPriceDialog({ onClose }: { onClose: () => void }) {
                 {preview.map((r) => (
                   <tr key={r.slug} className="border-t border-[#eef0f4]">
                     <td className="px-3 py-2">{r.name}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-muted">{formatMoney(r.old_cents)}</td>
-                    <td className="px-3 py-2 text-right font-semibold tabular-nums">{formatMoney(r.new_cents)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-muted">
+                      {formatMoney(r.old_cents)}
+                    </td>
+                    <td className="px-3 py-2 text-right font-semibold tabular-nums">
+                      {formatMoney(r.new_cents)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

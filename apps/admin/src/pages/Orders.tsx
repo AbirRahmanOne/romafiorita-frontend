@@ -82,7 +82,7 @@ export function Orders() {
                     className="cursor-pointer border-t border-[#eef0f4] hover:bg-[#f5f8ff]"
                   >
                     <td className="px-5 py-3 tabular-nums">
-                      <strong className="font-semibold">{o.id}</strong>
+                      <strong className="font-semibold">{o.number ?? o.id}</strong>
                       <div className="text-xs text-muted">{o.placed}</div>
                     </td>
                     <td className="px-3 py-3">
@@ -101,7 +101,9 @@ export function Orders() {
                     </td>
                     <td className="px-3 py-3 tabular-nums">
                       {o.slot}
-                      <div className="text-xs text-muted">{o.rider}</div>
+                      <div className="text-xs text-muted">
+                        {[o.date, o.rider].filter(Boolean).join(' · ')}
+                      </div>
                     </td>
                     <td className="px-3 py-3 text-right font-semibold tabular-nums">
                       {formatMoney(o.total_cents)}

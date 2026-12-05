@@ -1,22 +1,30 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@rf/ui';
+import { logout } from '@/lib/api';
+import { useMe } from '@/lib/hooks';
 import { canSeeMoney } from '@/lib/role';
 
 const NAV = [
   { to: '/', label: 'Dashboard', end: true, money: false },
   { to: '/orders', label: 'Orders', end: false, money: false },
   { to: '/payment-requests', label: 'Payment requests', end: false, money: false },
+  { to: '/customers', label: 'Customers', end: false, money: false },
   { to: '/catalogue', label: 'Catalogue', end: false, money: false },
   { to: '/payments', label: 'Payments', end: false, money: true },
   { to: '/insights', label: 'Insights', end: false, money: false },
   { to: '/settings', label: 'Settings', end: false, money: true },
-].filter((item) => !item.money || canSeeMoney());
+];
 
 const META: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Dashboard', subtitle: 'Buongiorno — here’s today at the workshop.' },
   '/orders': { title: 'Orders', subtitle: 'Track every bouquet from photo to doorstep.' },
-  '/payment-requests': { title: 'Payment requests', subtitle: 'Custom orders and secure pay-by-link.' },
+  '/payment-requests': {
+    title: 'Payment requests',
+    subtitle: 'Custom orders and secure pay-by-link.',
+  },
+  '/customers': { title: 'Customers', subtitle: 'Everyone who ordered or created an account.' },
   '/catalogue': { title: 'Catalogue', subtitle: 'Manage bouquets, prices and cold-room stock.' },
   '/payments': { title: 'Payments', subtitle: 'Stripe payments, holds, refunds and payouts.' },
   '/insights': { title: 'Insights', subtitle: 'How customers find romafiorita.com online.' },
@@ -45,6 +53,21 @@ export function AdminShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const clock = useRomeClock();
+  const qc = useQueryClient();
+  const { data: staff } = useMe(); // RequireAuth guarantees it is loaded
+  const nav = NAV.filter((item) => !item.money || canSeeMoney(staff?.role));
+  const initials = (staff?.name ?? 'RF')
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  async function signOut() {
+    await logout();
+    qc.clear(); // drop every cached admin response before leaving
+    navigate('/login', { replace: true });
+  }
   const [q, setQ] = useState('');
   const meta = META[location.pathname] ?? { title: 'Roma Fiorita', subtitle: '' };
   const romeDate = new Intl.DateTimeFormat('en-GB', {
@@ -75,7 +98,7 @@ export function AdminShell() {
           </div>
         </div>
         <nav className="flex flex-col gap-1 p-2.5">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -97,13 +120,20 @@ export function AdminShell() {
           </a>
         </nav>
         <div className="mt-auto flex items-center gap-2.5 border-t border-white/10 p-4">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm font-semibold">
-            RF
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold">
+            {initials}
           </span>
-          <div className="text-sm leading-tight">
-            <div className="font-semibold">Staff member</div>
-            <div className="text-xs text-neutral-400">Signed in</div>
+          <div className="min-w-0 flex-1 text-sm leading-tight">
+            <div className="truncate font-semibold">{staff?.name}</div>
+            <div className="text-xs text-neutral-400">{staff?.role.toLowerCase()}</div>
           </div>
+          <button
+            type="button"
+            onClick={signOut}
+            className="min-h-11 rounded-lg px-2 text-xs font-medium text-neutral-300 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
+            Sign out
+          </button>
         </div>
       </aside>
 

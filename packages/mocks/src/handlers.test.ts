@@ -4,27 +4,43 @@ import { server } from './server';
 const BASE = 'http://localhost/v1';
 const json = async (p: string, init?: RequestInit) => (await fetch(`${BASE}${p}`, init)).json();
 const post = (p: string, body?: unknown) =>
-  json(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  json(p, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
 
 beforeAll(() => server.listen());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe('mock api', () => {
-  it('maps a Rome postcode to ROME zone with 15-min slots', async () => {
-    const check = await json('/delivery/check?postcode=00153');
-    expect(check.zone).toBe('ROME');
-    expect(check.types).toContain('exact');
-    const { slots } = await json('/delivery/slots?postcode=00153');
-    expect(slots.length).toBeGreaterThan(0);
-    expect(slots.some((s: { available: boolean }) => !s.available)).toBe(true);
+  it('lists the Rome delivery areas in order', async () => {
+    const { items } = await json('/delivery/areas');
+    expect(items).toHaveLength(14);
+    expect(items[0]).toMatchObject({ slug: 'eur', name_it: 'EUR', postcodes: [] });
   });
 
-  it('treats a non-Rome postcode as NATIONAL courier with no slots', async () => {
-    const check = await json('/delivery/check?postcode=20121');
-    expect(check.zone).toBe('NATIONAL');
-    const { slots } = await json('/delivery/slots?postcode=20121');
-    expect(slots).toHaveLength(0);
+  it('availability: midnight is 00:00 at the start of the date, ordered the day before', async () => {
+    const a = await json('/delivery/availability?date=2030-02-14');
+    expect(a.shifts.map((s: { code: string }) => s.code)).toEqual(['MORNING', 'EVENING']);
+    expect(a.midnight.night_of).toBe('2030-02-13');
+    expect(a.midnight.at.startsWith('2030-02-14T00:00')).toBe(true);
+    expect(a.midnight.available).toBe(true);
+    const past = await json('/delivery/availability?date=2020-01-01');
+    expect(past.shifts.some((s: { available: boolean }) => s.available)).toBe(false);
+  });
+
+  it('admin can add and remove an area', async () => {
+    const area = await post('/admin/delivery-areas', {
+      slug: 'monti',
+      name_it: 'Monti',
+      name_en: 'Monti',
+    });
+    expect(area.id).toBeGreaterThan(14);
+    const { items } = await json('/delivery/areas');
+    expect(items.some((a: { slug: string }) => a.slug === 'monti')).toBe(true);
+    await fetch(`${BASE}/admin/delivery-areas/${area.id}`, { method: 'DELETE' });
   });
 
   it('checkout creates an order that track can find', async () => {
@@ -33,8 +49,8 @@ describe('mock api', () => {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         items: [{ variant_id: 'rosa-classica-premium', quantity: 1 }],
-        delivery_type: 'exact',
-        delivery_slot: '19:30',
+        delivery_type: 'midnight',
+        delivery_date: '2030-02-14',
       }),
     });
     expect(co.order_number).toMatch(/^RF-2026-\d{5}$/);
@@ -71,6 +87,33 @@ describe('mock api', () => {
     expect(res.applied).toBe(false);
   });
 
+  it('signs an upload and accepts a direct PUT of the file bytes', async () => {
+    const signed = await post('/admin/uploads/sign', { content_type: 'image/png' });
+    expect(signed.upload_url).toMatch(/^https?:\/\//);
+    expect(signed.public_url).toMatch(/^https?:\/\//);
+    const put = await fetch(signed.upload_url, {
+      method: 'PUT',
+      headers: { 'content-type': 'image/png' },
+      body: 'fake-bytes',
+    });
+    expect(put.status).toBe(200);
+  });
+
+  it('creates a product under a category and it appears in the catalogue', async () => {
+    const created = await post('/admin/products', {
+      name: 'Tulipani di Primavera',
+      occasion: 'birthday',
+      flower_type: 'Tulips',
+      variants: [{ tier: 'PREMIUM', price_cents: 5500, active: true, is_default: true }],
+    });
+    expect(created.slug).toBe('tulipani-di-primavera'); // slugified from name
+    const list = await json('/admin/products');
+    const row = list.items.find((p: { slug: string }) => p.slug === 'tulipani-di-primavera');
+    expect(row.occasion).toBe('birthday');
+    expect(row.flower_type).toBe('Tulips');
+    expect(row.price_range_cents).toEqual([5500, 5500]);
+  });
+
   it('payments returns KPIs and captures a held payment', async () => {
     const list = await json('/admin/payments?source=all&status=all');
     expect(list.kpis.gross_cents).toBeGreaterThan(0);
@@ -82,7 +125,10 @@ describe('mock api', () => {
   it('refunds a payment (partial) and builds a monthly report', async () => {
     const list = await json('/admin/payments?source=all&status=all');
     const cap = list.items.find((p: { status: string }) => p.status === 'captured');
-    const refunded = await post(`/admin/payments/${cap.id}/refund`, { amount_cents: 500, reason: 'partial' });
+    const refunded = await post(`/admin/payments/${cap.id}/refund`, {
+      amount_cents: 500,
+      reason: 'partial',
+    });
     expect(refunded.status).toBe('refunded');
     expect(refunded.refunded_cents).toBe(500);
 
@@ -125,7 +171,10 @@ describe('mock api', () => {
     const intent = await post(`/pay/${created.token}/intent`);
     expect(intent.client_secret).toContain('pi_mock');
 
-    const verify = await post('/verify', { order_number: created.order_number, email: 'giulia@mail.com' });
+    const verify = await post('/verify', {
+      order_number: created.order_number,
+      email: 'giulia@mail.com',
+    });
     expect(verify.genuine).toBe(true);
     expect(verify.status).toBe('paid');
   });

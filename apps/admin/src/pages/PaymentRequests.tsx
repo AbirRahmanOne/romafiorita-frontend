@@ -85,7 +85,9 @@ export function PaymentRequests() {
                       {pr.customer}
                       <div className="text-xs text-muted">{pr.email}</div>
                     </td>
-                    <td className="px-3 py-3 text-right tabular-nums">{formatMoney(pr.amount_cents)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums">
+                      {formatMoney(pr.amount_cents)}
+                    </td>
                     <td className="px-3 py-3">
                       <Pill status={PILL[pr.status]}>{pr.status}</Pill>
                     </td>
@@ -97,7 +99,9 @@ export function PaymentRequests() {
                         <button
                           type="button"
                           className="font-semibold text-primary"
-                          onClick={() => void navigator.clipboard?.writeText(`${STOREFRONT}/en/pay/${pr.token}`)}
+                          onClick={() =>
+                            void navigator.clipboard?.writeText(`${STOREFRONT}/en/pay/${pr.token}`)
+                          }
                         >
                           Copy link
                         </button>

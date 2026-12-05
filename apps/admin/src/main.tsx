@@ -4,7 +4,7 @@ import { App } from './App';
 import './index.css';
 
 async function bootstrap() {
-  if (import.meta.env.VITE_USE_MOCKS === 'true') {
+  if (import.meta.env.VITE_USE_MOCKS === 'true' && import.meta.env.DEV) {
     try {
       const { startMocks } = await import('@rf/mocks/browser');
       await startMocks();

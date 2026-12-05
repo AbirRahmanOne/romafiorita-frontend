@@ -1,7 +1,12 @@
-export type Role = 'OWNER' | 'MANAGER' | 'FLORIST' | 'RIDER';
+import { useMe } from './hooks';
+import type { Role } from './api';
 
-/** Current staff role. Phase 4+ reads this from GET /me; mocked as OWNER for now. */
-export const currentRole: Role = 'OWNER';
+export type { Role };
 
-/** Florist and Rider never see payments/settings (prompt §6.9). */
-export const canSeeMoney = (role: Role = currentRole) => role === 'OWNER' || role === 'MANAGER';
+/** Florist and Rider never see payments/settings (prompt §6.9). The API enforces it too. */
+export const canSeeMoney = (role: Role | undefined) => role === 'OWNER' || role === 'MANAGER';
+
+/** The signed-in staff member's role (undefined while loading). */
+export function useRole(): Role | undefined {
+  return useMe().data?.role;
+}

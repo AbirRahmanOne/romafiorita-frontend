@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { Skeleton } from '@rf/ui';
 import { useOrder, useTransition } from '@/lib/hooks';
-import { formatMoney, LIFECYCLE, NEXT_ACTION, STATUS_LABEL } from '@/lib/status';
+import { adminApi } from '@/lib/api';
+import {
+  formatDeliveryDate,
+  formatMoney,
+  LIFECYCLE,
+  NEXT_ACTION,
+  STATUS_LABEL,
+} from '@/lib/status';
 
 export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
   const { data: order, isLoading } = useOrder(orderId);
@@ -11,13 +18,43 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
 
   const next = order ? NEXT_ACTION[order.status] : undefined;
   const idx = order ? LIFECYCLE.indexOf(order.status) : -1;
+  const lines = order?.items?.length
+    ? order.items
+    : order
+      ? [
+          {
+            name: order.product,
+            tier: order.tier,
+            quantity: 1,
+            unit_price_cents: 0,
+            image: null,
+            addons: [],
+          },
+        ]
+      : [];
+  // Workshop photo wins; otherwise the first product photo. Photo upload is optional.
+  const photo = order
+    ? (order.bouquet_photo ?? order.image ?? lines.find((l) => l.image)?.image ?? '')
+    : '';
+  const canUpload = order ? ['new', 'approved', 'out-for-delivery'].includes(order.status) : false;
 
   function act(action: string, body?: unknown) {
     if (order) transition.mutate({ id: order.id, action, body });
   }
 
+  // Upload the chosen bouquet photo to S3/R2, then attach its URL to the order.
+  async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = await adminApi.uploadImage(file);
+    act('photo', { url });
+  }
+
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(17,24,39,0.55)] p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(17,24,39,0.55)] p-4"
+      onClick={onClose}
+    >
       <div
         className="flex max-h-[90vh] w-full max-w-3xl flex-col gap-5 overflow-auto rounded-2xl bg-surface p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -31,7 +68,7 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-sm font-medium text-muted">
-                  Order {order.id} · placed {order.placed}
+                  Order {order.number ?? order.id} · placed {order.placed}
                 </span>
                 <h2 className="mt-1 text-xl font-bold">
                   {order.product} for {order.recipient}
@@ -49,39 +86,86 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
 
             <div className="grid gap-5 sm:grid-cols-2">
               <figure className="m-0 flex flex-col gap-2">
-                <img
-                  src={order.bouquet_photo ?? order.image}
-                  alt=""
-                  className="aspect-square w-full rounded-xl object-cover"
-                />
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt={order.product}
+                    className="aspect-square w-full rounded-xl object-cover"
+                  />
+                ) : (
+                  <div className="grid aspect-square w-full place-items-center rounded-xl bg-[#eef0f4] text-sm text-muted">
+                    No product photo
+                  </div>
+                )}
                 <figcaption className="text-xs text-muted">
-                  {order.bouquet_photo ? 'Workshop photo uploaded' : 'No photo uploaded yet'}
+                  {order.bouquet_photo
+                    ? 'Workshop photo'
+                    : photo
+                      ? 'Product photo'
+                      : 'No photo yet'}
                 </figcaption>
-                {order.status === 'awaiting' || order.status === 'new' ? (
+                {canUpload ? (
                   <label className="btn btn-secondary h-9 cursor-pointer text-xs">
-                    Upload workshop photo
+                    {order.bouquet_photo
+                      ? 'Replace workshop photo'
+                      : 'Upload workshop photo (optional)'}
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       className="hidden"
-                      onChange={() => act('photo')}
+                      onChange={onPhoto}
                     />
                   </label>
                 ) : null}
               </figure>
 
               <div className="flex flex-col gap-3 text-sm">
+                <Detail label="Items ordered">
+                  <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                    {lines.map((l, i) => (
+                      <li key={i} className="flex items-center gap-3">
+                        {l.image ? (
+                          <img src={l.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                        ) : (
+                          <span className="h-12 w-12 rounded-lg bg-[#eef0f4]" aria-hidden />
+                        )}
+                        <span className="flex-1">
+                          {l.name}
+                          <span className="block text-xs font-normal text-muted">
+                            {l.tier ? `${l.tier} · ` : ''}Qty {l.quantity}
+                            {l.unit_price_cents ? ` · ${formatMoney(l.unit_price_cents)} each` : ''}
+                          </span>
+                          {l.addons.length ? (
+                            <span className="mt-0.5 block text-xs font-medium text-primary">
+                              + {l.addons.map((a) => a.name).join(', ')}
+                            </span>
+                          ) : null}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Detail>
                 <Detail label="Sender">
                   {order.sender} · {order.country}
                   <div className="text-xs text-muted">{order.email}</div>
                 </Detail>
                 <Detail label="Deliver to">
                   {order.recipient}
-                  <div className="text-xs text-muted">{order.address}</div>
+                  <div className="text-xs text-muted">
+                    {[order.address, order.area].filter(Boolean).join(' · ')}
+                  </div>
+                  {order.phone ? (
+                    <a href={`tel:${order.phone}`} className="text-xs text-primary underline">
+                      {order.phone}
+                    </a>
+                  ) : null}
+                  {order.notes ? <div className="text-xs">{order.notes}</div> : null}
                 </Detail>
-                <Detail label="Slot">
+                <Detail label="Delivery">
                   <span className="tabular-nums">
-                    {order.slot} · exact ±15 min · {order.rider}
+                    {order.date ? `${formatDeliveryDate(order.date)} · ` : ''}
+                    {order.slot}
+                    {order.rider ? ` · ${order.rider}` : ''}
                   </span>
                 </Detail>
                 <Detail label="Card message">
@@ -138,7 +222,12 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string | null; onCl
                   type="button"
                   className="btn btn-primary"
                   disabled={transition.isPending}
-                  onClick={() => act(next.action, next.action === 'dispatch' ? { rider: order.rider } : undefined)}
+                  onClick={() =>
+                    act(
+                      next.action,
+                      next.action === 'dispatch' ? { rider: order.rider } : undefined,
+                    )
+                  }
                 >
                   {next.label}
                 </button>

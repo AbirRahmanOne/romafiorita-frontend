@@ -20,9 +20,12 @@ export async function PhotoPromise() {
           />
         </figure>
         <div className="flex flex-col gap-5">
-          <span className="text-xs uppercase tracking-[0.14em] text-accent-700">{t('eyebrow')}</span>
+          <span className="text-xs uppercase tracking-[0.14em] text-accent-700">
+            {t('eyebrow')}
+          </span>
           <h2 className="text-5xl font-normal leading-[0.98] lg:text-7xl">
-            {t('titleLead')} <em className="text-accent-700">{t('titleAccent')}</em> {t('titleRest')}
+            {t('titleLead')} <em className="text-accent-700">{t('titleAccent')}</em>{' '}
+            {t('titleRest')}
           </h2>
           <p className="max-w-xl text-pretty leading-relaxed text-muted">{t('body')}</p>
           <ol className="m-0 list-none border-t border-divider p-0">
@@ -31,7 +34,9 @@ export async function PhotoPromise() {
                 key={step}
                 className="grid grid-cols-[52px_1fr] gap-3 border-b border-divider py-4"
               >
-                <span className="font-heading text-2xl leading-none text-accent">{NUMERALS[i]}</span>
+                <span className="font-heading text-2xl leading-none text-accent">
+                  {NUMERALS[i]}
+                </span>
                 <span className="text-[15px]">
                   <strong className="font-semibold">{t(`steps.${step}.title`)}</strong> —{' '}
                   {t(`steps.${step}.body`)}

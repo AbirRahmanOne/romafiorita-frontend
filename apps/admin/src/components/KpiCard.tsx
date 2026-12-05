@@ -9,7 +9,8 @@ export function KpiCard({
   delta: string;
   tone?: 'good' | 'warn' | 'muted';
 }) {
-  const color = tone === 'good' ? 'text-[#16a34a]' : tone === 'warn' ? 'text-[#b45309]' : 'text-muted';
+  const color =
+    tone === 'good' ? 'text-[#16a34a]' : tone === 'warn' ? 'text-[#b45309]' : 'text-muted';
   return (
     <div className="card flex flex-col gap-2 p-5">
       <span className="text-sm font-medium text-muted">{label}</span>

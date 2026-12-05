@@ -3,7 +3,8 @@ import { business } from '@rf/mocks';
 import { Link } from '@/i18n/routing';
 
 /** Static (non-parameterised) routes the footer links to. */
-type StaticPath = '/bouquets' | '/delivery' | '/faq' | '/contact' | '/about' | '/journal' | '/terms' | '/privacy';
+type StaticPath =
+  '/occasions' | '/delivery' | '/faq' | '/contact' | '/about' | '/journal' | '/terms' | '/privacy';
 
 /**
  * Dark footer. Business identity and payment-method icons come from config — each
@@ -18,9 +19,9 @@ export async function SiteFooter() {
     {
       title: t('shop'),
       links: [
-        { label: t('links.occasions'), href: '/bouquets' },
-        { label: t('links.bouquets'), href: '/bouquets' },
-        { label: t('links.plants'), href: '/bouquets' },
+        { label: t('links.occasions'), href: '/occasions' },
+        { label: t('links.bouquets'), href: '/occasions' },
+        { label: t('links.plants'), href: '/occasions' },
       ],
     },
     {
@@ -90,8 +91,18 @@ export async function SiteFooter() {
                 {business.name}
               </span>
             ) : null}
-            {business.address ? <>{business.address}<br /></> : null}
-            {business.piva ? <>P.IVA {business.piva}<br /></> : null}
+            {business.address ? (
+              <>
+                {business.address}
+                <br />
+              </>
+            ) : null}
+            {business.piva ? (
+              <>
+                P.IVA {business.piva}
+                <br />
+              </>
+            ) : null}
             {business.pec ? <>{business.pec}</> : null}
           </address>
         </div>

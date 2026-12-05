@@ -1,3 +1,4 @@
+import { deliveryAreas, deliverySettings } from './seed';
 /** Phase 5 mock data: payments, insights, settings, payment requests. Money in cents. */
 
 export type PaymentSource = 'website' | 'phone' | 'custom';
@@ -24,14 +25,112 @@ export interface Payment {
 const daysFromNow = (d: number) => new Date(Date.now() + d * 864e5).toISOString();
 
 export const payments: Payment[] = [
-  ['pay_1', '2026-10-24', 'RF-2026-24833', 'website', 'Tanvir Ahmed', 'Bangladesh', 'card', 4200, 180, 4020, 'held', daysFromNow(6)],
-  ['pay_2', '2026-10-24', 'RF-2026-24835', 'website', 'Claire Dubois', 'France', 'paypal', 7100, 290, 6810, 'held', daysFromNow(12)],
-  ['pay_3', '2026-10-24', 'RF-2026-24821', 'website', 'Jonas Müller', 'Germany', 'klarna', 7400, 340, 7060, 'captured'],
-  ['pay_4', '2026-10-23', 'RF-2026-24817', 'website', 'Sofia Ricci', 'Canada', 'apple_pay', 4900, 200, 4700, 'captured'],
-  ['pay_5', '2026-10-23', 'RF-2026-24812', 'phone', 'Olivia Martin', 'Australia', 'card', 5400, 220, 5180, 'captured'],
-  ['pay_6', '2026-10-22', 'RF-2026-24790', 'custom', 'Mei Chen', 'Singapore', 'card', 12800, 480, 12320, 'captured'],
-  ['pay_7', '2026-10-22', 'RF-2026-24781', 'website', 'Lucas Silva', 'Brazil', 'google_pay', 3900, 170, 3730, 'refunded'],
-  ['pay_8', '2026-10-21', 'RF-2026-24770', 'website', 'Daniel Kim', 'South Korea', 'card', 6500, 260, 6240, 'disputed'],
+  [
+    'pay_1',
+    '2026-10-24',
+    'RF-2026-24833',
+    'website',
+    'Tanvir Ahmed',
+    'Bangladesh',
+    'card',
+    4200,
+    180,
+    4020,
+    'held',
+    daysFromNow(6),
+  ],
+  [
+    'pay_2',
+    '2026-10-24',
+    'RF-2026-24835',
+    'website',
+    'Claire Dubois',
+    'France',
+    'paypal',
+    7100,
+    290,
+    6810,
+    'held',
+    daysFromNow(12),
+  ],
+  [
+    'pay_3',
+    '2026-10-24',
+    'RF-2026-24821',
+    'website',
+    'Jonas Müller',
+    'Germany',
+    'klarna',
+    7400,
+    340,
+    7060,
+    'captured',
+  ],
+  [
+    'pay_4',
+    '2026-10-23',
+    'RF-2026-24817',
+    'website',
+    'Sofia Ricci',
+    'Canada',
+    'apple_pay',
+    4900,
+    200,
+    4700,
+    'captured',
+  ],
+  [
+    'pay_5',
+    '2026-10-23',
+    'RF-2026-24812',
+    'phone',
+    'Olivia Martin',
+    'Australia',
+    'card',
+    5400,
+    220,
+    5180,
+    'captured',
+  ],
+  [
+    'pay_6',
+    '2026-10-22',
+    'RF-2026-24790',
+    'custom',
+    'Mei Chen',
+    'Singapore',
+    'card',
+    12800,
+    480,
+    12320,
+    'captured',
+  ],
+  [
+    'pay_7',
+    '2026-10-22',
+    'RF-2026-24781',
+    'website',
+    'Lucas Silva',
+    'Brazil',
+    'google_pay',
+    3900,
+    170,
+    3730,
+    'refunded',
+  ],
+  [
+    'pay_8',
+    '2026-10-21',
+    'RF-2026-24770',
+    'website',
+    'Daniel Kim',
+    'South Korea',
+    'card',
+    6500,
+    260,
+    6240,
+    'disputed',
+  ],
 ].map(
   ([id, date, order_number, source, customer, country, method, amount, fee, net, status, hold]) =>
     ({
@@ -70,7 +169,9 @@ export const disputes = [
 
 /** SEO insights (Search Console) — mirrors the design's shape. */
 function series(n: number, base: number, growth: number) {
-  return Array.from({ length: n }, (_, i) => Math.round(base + i * growth + ((i * 37) % 11) * (base * 0.01)));
+  return Array.from({ length: n }, (_, i) =>
+    Math.round(base + i * growth + ((i * 37) % 11) * (base * 0.01)),
+  );
 }
 export const insights = {
   kpis: [
@@ -106,23 +207,65 @@ export const insights = {
     { p: '/send-flowers-to-italy', note: '', v: 540, o: 22, r: '€1,780' },
   ],
   keywords: [
-    { kw: 'fiori a domicilio roma', lang: 'IT', pos: 4.2, change: 1.8, page: '/consegna-fiori-roma' },
-    { kw: 'consegna fiori oggi roma', lang: 'IT', pos: 6.1, change: 2.4, page: '/consegna-fiori-roma' },
-    { kw: 'send flowers to italy from abroad', lang: 'EN', pos: 5.3, change: 3.1, page: '/send-flowers-to-italy' },
-    { kw: 'anniversary flowers rome', lang: 'EN', pos: 11.4, change: 0.9, page: '/occasions/anniversary' },
-    { kw: 'birthday flowers italy delivery', lang: 'EN', pos: 14.2, change: -2.3, page: '/occasions/birthday' },
+    {
+      kw: 'fiori a domicilio roma',
+      lang: 'IT',
+      pos: 4.2,
+      change: 1.8,
+      page: '/consegna-fiori-roma',
+    },
+    {
+      kw: 'consegna fiori oggi roma',
+      lang: 'IT',
+      pos: 6.1,
+      change: 2.4,
+      page: '/consegna-fiori-roma',
+    },
+    {
+      kw: 'send flowers to italy from abroad',
+      lang: 'EN',
+      pos: 5.3,
+      change: 3.1,
+      page: '/send-flowers-to-italy',
+    },
+    {
+      kw: 'anniversary flowers rome',
+      lang: 'EN',
+      pos: 11.4,
+      change: 0.9,
+      page: '/occasions/anniversary',
+    },
+    {
+      kw: 'birthday flowers italy delivery',
+      lang: 'EN',
+      pos: 14.2,
+      change: -2.3,
+      page: '/occasions/birthday',
+    },
   ],
 };
 
+/** Settings → Delivery areas (admin view: adds id / active / sort order). */
+export interface AdminArea {
+  id: number;
+  slug: string;
+  name_it: string;
+  name_en: string;
+  active: boolean;
+  sort_order: number;
+  postcodes: string[];
+}
+export const adminAreas: AdminArea[] = deliveryAreas.map((a, i) => ({
+  ...a,
+  id: i + 1,
+  active: true,
+  sort_order: i * 10,
+}));
+
 export const adminSettings = {
-  zones: [
-    { name: 'Roma (own riders)', type: 'ROME', fee_cents: 0 },
-    { name: 'Rest of Italy (courier)', type: 'NATIONAL', fee_cents: 0 },
-  ],
-  slot_pricing: { window_cents: 500, exact_cents: 900 },
-  cutoffs: { rome_hour: 16, suburbs_hour: 13 },
-  blocked_dates: ['2026-12-25', '2026-01-01'],
-  daily_capacity: 40,
+  cutoffs: { rome_hour: 14 },
+  blocked_dates: ['2026-12-25', '2027-01-01'],
+  delivery: deliverySettings,
   notification_recipients: ['ordini@romafiorita.com'],
   staff: [
     { name: 'Owner', role: 'OWNER' },

@@ -42,3 +42,20 @@ Keep the map in one module so metadata, hreflang and the switcher agree.
 
 LCP < 2.5s, INP < 200ms, CLS < 0.1. `next/image` everywhere; `next/font` with
 `display:swap` + size-adjust (no font CLS). Analytics loads only after cookie consent.
+
+## Occasion listing URLs & canonical rules
+
+- Routes: `/en/occasions` ↔ `/it/occasioni` (all); `/en/occasions/{slug}` ↔ `/it/occasioni/{slug-it}`
+  (e.g. `love-anniversary` ↔ `amore-anniversario`). Occasion lives in the **path**.
+- Secondary filters live in the **query**: `flower` (comma list), `arrangement`, `min`, `max`
+  (whole €), `same_day=1`, `exact_time=1`, `sort` (`price_asc` …), `page`. Parse/serialise only
+  through `lib/listing-url.ts`; build links through `lib/listing-href.ts`. The URL is the single
+  source of truth; changing occasion keeps the query.
+- **Canonical/robots:** any filter or sort → canonical = clean occasion URL + `noindex, follow`.
+  `?page=N` alone → self-canonical, indexable. hreflang uses each locale's own slug.
+- Old links: legacy slugs (`love`, `thanks`…), other-language slugs and `/bouquets` redirect
+  (307) to the canonical localised URL. Unknown slug → real 404. These checks live in
+  `[slug]/layout.tsx` so they run **before** `loading.tsx` starts streaming (otherwise 200).
+- JSON-LD: BreadcrumbList + ItemList on listings; product page has BreadcrumbList (primary occasion).
+- Sitemap: `/occasions` + every occasion, each locale with its own slug (see `sitemap.ts`).
+- Listing pages read `searchParams`, so they render per request (catalog fetch is ISR-cached).

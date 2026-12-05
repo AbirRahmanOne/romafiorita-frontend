@@ -35,6 +35,46 @@ export function visitorZone(): { zone: string; label: string } {
   return { zone: tz, label: tz.split('/').pop()?.replace(/_/g, ' ') ?? tz };
 }
 
+/** Rome calendar date `offsetDays` from today, as YYYY-MM-DD. */
+export function romeDate(offsetDays = 0): string {
+  const d = new Date(Date.now() + offsetDays * 86_400_000);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
+}
+
+/**
+ * The two days around a midnight delivery on `date` (YYYY-MM-DD): 00:00 at the START of
+ * `date`, so the night between the day before and `date` — e.g. {from: "Fri 13",
+ * to: "Sat 14 Feb"} for 2026-02-14. Calendar dates only, so no timezone drift.
+ */
+export function nightParts(date: string, locale: string): { from: string; to: string } {
+  const to = new Date(`${date}T12:00:00Z`);
+  const from = new Date(to.getTime() - 86_400_000);
+  // Fixed "weekday day [month]" order: plain format() gives "5 Sat" / "Sun, Dec 6" for `en`.
+  const fmt = (d: Date, month: boolean) => {
+    const p: Record<string, string> = {};
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    })
+      .formatToParts(d)
+      .forEach((x) => (p[x.type] = x.value));
+    return [p.weekday, p.day, month ? p.month : ''].filter(Boolean).join(' ');
+  };
+  return { from: fmt(from, false), to: fmt(to, true) };
+}
+
+/** HH:MM in Rome for an ISO instant. */
+export function romeHHMM(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Europe/Rome',
+  }).format(new Date(iso));
+}
+
 /** Seconds until today's Rome cut-off hour (or 0 once passed). */
 export function secondsToCutoff(cutoffHour: number): number {
   const t = parts('Europe/Rome');

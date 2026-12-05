@@ -61,3 +61,22 @@ Three visual cards: name, price (from cents), short description (locale). Select
 tier switches the gallery photo, price and "what's included". Premium is the default
 pre-selected tier. Inactive tiers render disabled with an "Unavailable today" label
 (i18n). Send only `variant_id` onward — never a price.
+
+## Occasion browsing components (`apps/storefront/src/components/listing/`)
+
+Keep the card, 4:5 image, "FROM €X" and pink theme exactly as above — these only add navigation.
+
+- **OccasionChips** — horizontal scrollable pill row, real `<a>` links, "All" first. Active chip
+  filled `accent` + white text (`aria-current="page"`), others outlined `divider`. Each shows its
+  product count; the active chip scrolls into view. Switching keeps the other filters.
+- **FilterSidebar** (≥1024px, sticky) — `FilterGroups` in native `<details>` sections: Occasion
+  (radio incl. All, with counts), Price (min/max + quick ranges), Flower type + Arrangement
+  (checkboxes with counts), Delivery. Zero-result options are disabled, not hidden. Applies
+  instantly; price input debounced 500 ms. No "Apply" button.
+- **FilterDrawer** (<1024px) — native `<dialog>` full-height sheet, same `FilterGroups` plus Sort.
+  Edits a draft; sticky footer "Clear all" + "Show N results" (live count, `aria-live`).
+- **ListingGrid** — cards link to the product with `?from=` so the product page can render the
+  breadcrumb/back link; hover swaps to the second photo (respect reduced motion).
+- Active-filter pills ("Roses ×") + "Clear all"; sort `<select>` top-right on desktop.
+- States: `loading.tsx` skeleton cards, empty state (Clear filters + See all occasions),
+  `error.tsx` with retry. Tap targets ≥44px, visible focus, never colour-only.

@@ -1,7 +1,8 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { business } from '@rf/mocks';
+import { areaName, getAreas } from '@/lib/areas';
 
-const ITEMS = ['pay', 'exact', 'notHome', 'look', 'cutoff'] as const;
+const ITEMS = ['pay', 'areas', 'exact', 'notHome', 'look', 'cutoff'] as const;
 
 /**
  * FAQ accordion (native <details>) + "Florist on call". WhatsApp/call buttons only
@@ -9,6 +10,8 @@ const ITEMS = ['pay', 'exact', 'notHome', 'look', 'cutoff'] as const;
  */
 export async function FaqSection({ city }: { city: string }) {
   const t = await getTranslations('faq');
+  const locale = await getLocale();
+  const areas = (await getAreas()).map((a) => areaName(a, locale)).join(', ');
 
   return (
     <section
@@ -51,7 +54,9 @@ export async function FaqSection({ city }: { city: string }) {
                 {t(`items.${key}.q`)}
                 <span className="text-xl font-normal text-accent">+</span>
               </summary>
-              <p className="mb-5 mt-0 leading-relaxed text-muted">{t(`items.${key}.a`, { city })}</p>
+              <p className="mb-5 mt-0 leading-relaxed text-muted">
+                {t(`items.${key}.a`, { city, areas })}
+              </p>
             </details>
           ))}
         </div>

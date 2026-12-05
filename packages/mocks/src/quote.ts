@@ -1,4 +1,4 @@
-import { products, addons } from './seed';
+import { products, addons, deliverySettings } from './seed';
 
 export interface QuoteItem {
   variant_id: string;
@@ -7,7 +7,8 @@ export interface QuoteItem {
 }
 export interface QuoteInput {
   items: QuoteItem[];
-  delivery_type?: 'standard' | 'window' | 'exact' | 'courier';
+  delivery_type?: 'standard' | 'midnight';
+  delivery_shift?: 'MORNING' | 'EVENING' | null;
 }
 export interface Quote {
   subtotal_cents: number;
@@ -16,9 +17,6 @@ export interface Quote {
   total_cents: number;
   currency: 'EUR';
 }
-
-/** Time fees in cents. Delivery is all-in (0); window/exact add a fee. */
-const TIME_FEE = { standard: 0, courier: 0, window: 500, exact: 900 } as const;
 
 const variantPrice = (id: string): number => {
   for (const p of products) {
@@ -30,18 +28,26 @@ const variantPrice = (id: string): number => {
 
 const addonPrice = (id: string): number => addons.find((a) => a.id === id)?.price_cents ?? 0;
 
-/** Server-side total. The frontend must display this, never compute its own. */
-export function computeQuote({ items, delivery_type = 'standard' }: QuoteInput): Quote {
+/** Server-side total. The frontend must display this, never compute its own.
+ *  delivery = the chosen shift's price; time fee = the midnight surcharge. */
+export function computeQuote({
+  items,
+  delivery_type = 'standard',
+  delivery_shift,
+}: QuoteInput): Quote {
   const subtotal_cents = items.reduce((sum, it) => {
     const addonTotal = (it.addons ?? []).reduce((a, id) => a + addonPrice(id), 0);
     return sum + (variantPrice(it.variant_id) + addonTotal) * it.quantity;
   }, 0);
-  const time_fee_cents = TIME_FEE[delivery_type];
+  const midnight = delivery_type === 'midnight';
+  const delivery_cents =
+    !midnight && delivery_shift ? deliverySettings.shifts[delivery_shift].fee_cents : 0;
+  const time_fee_cents = midnight ? deliverySettings.midnight.fee_cents : 0;
   return {
     subtotal_cents,
-    delivery_cents: 0,
+    delivery_cents,
     time_fee_cents,
-    total_cents: subtotal_cents + time_fee_cents,
+    total_cents: subtotal_cents + delivery_cents + time_fee_cents,
     currency: 'EUR',
   };
 }

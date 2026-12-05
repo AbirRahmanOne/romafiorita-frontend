@@ -10,6 +10,7 @@ export function Catalogue() {
   const { data, isLoading } = useProducts();
   const patch = usePatchProduct();
   const [editing, setEditing] = useState<ProductRow | null>(null);
+  const [creating, setCreating] = useState(false);
   const [bulk, setBulk] = useState(false);
 
   return (
@@ -17,6 +18,9 @@ export function Catalogue() {
       <div className="flex flex-wrap justify-end gap-2.5">
         <button type="button" className="btn btn-secondary" onClick={() => setBulk(true)}>
           Bulk price edit
+        </button>
+        <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+          New product
         </button>
       </div>
 
@@ -36,19 +40,27 @@ export function Catalogue() {
                 key={p.slug}
                 className={`card flex flex-col overflow-hidden ${p.active ? '' : 'opacity-60'}`}
               >
-                <img src={p.image} alt={p.name} className="aspect-[4/3] w-full object-cover" />
+                {p.image ? (
+                  <img src={p.image} alt={p.name} className="aspect-[4/3] w-full object-cover" />
+                ) : (
+                  <div className="aspect-[4/3] w-full bg-[#eef0f4]" />
+                )}
                 <div className="flex flex-col gap-3 p-4">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold">{p.name}</span>
                     <span className="font-bold tabular-nums text-primary">
-                      {low === high ? formatMoney(low) : `${formatMoney(low)} – ${formatMoney(high)}`}
+                      {low === high
+                        ? formatMoney(low)
+                        : `${formatMoney(low)} – ${formatMoney(high)}`}
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs text-muted">
                     <span>
                       Sold this week
                       <br />
-                      <span className="text-base font-semibold text-text tabular-nums">{p.sold_this_week}</span>
+                      <span className="text-base font-semibold text-text tabular-nums">
+                        {p.sold_this_week}
+                      </span>
                     </span>
                     <span>
                       Stems in cold room
@@ -97,6 +109,7 @@ export function Catalogue() {
 
       {bulk ? <BulkPriceDialog onClose={() => setBulk(false)} /> : null}
       {editing ? <ProductForm product={editing} onClose={() => setEditing(null)} /> : null}
+      {creating ? <ProductForm onClose={() => setCreating(false)} /> : null}
     </div>
   );
 }

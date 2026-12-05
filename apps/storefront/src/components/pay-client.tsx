@@ -63,7 +63,9 @@ export function PayClient({ token }: { token: string }) {
         <dl className="mt-3 flex flex-col gap-1 text-sm">
           <Row label={t('deliverTo')} value={summary.recipient} />
           <Row label={t('slot')} value={summary.delivery_slot} />
-          {summary.card_message ? <Row label={t('cardMessage')} value={`“${summary.card_message}”`} /> : null}
+          {summary.card_message ? (
+            <Row label={t('cardMessage')} value={`“${summary.card_message}”`} />
+          ) : null}
         </dl>
         <div className="mt-3 flex justify-between border-t border-divider pt-3 text-base font-semibold">
           <span>{t('total')}</span>
@@ -99,11 +101,18 @@ export function PayClient({ token }: { token: string }) {
           <Centered>{t('cancelled')}</Centered>
         ) : (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted">{t('expiresIn', { hours: hoursLeft(summary.expires_at) })}</p>
+            <p className="text-sm text-muted">
+              {t('expiresIn', { hours: hoursLeft(summary.expires_at) })}
+            </p>
             {clientSecret ? (
               <StripePayment clientSecret={clientSecret} onPaid={() => setStatus('paid')} />
             ) : (
-              <button type="button" className="btn btn-primary text-base" onClick={startPay} disabled={!payable}>
+              <button
+                type="button"
+                className="btn btn-primary text-base"
+                onClick={startPay}
+                disabled={!payable}
+              >
                 {t('pay')} · {formatMoney(summary.amount_cents, locale)}
               </button>
             )}

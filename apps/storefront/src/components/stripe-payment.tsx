@@ -9,7 +9,8 @@ const PK = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
 
 let stripePromise: Promise<Stripe | null> | null = null;
 function getStripe() {
-  if (!stripePromise && PK.startsWith('pk_')) stripePromise = loadStripe(PK);
+  if (!stripePromise && /^pk_(test|live)_[A-Za-z0-9]{20,}$/.test(PK))
+    stripePromise = loadStripe(PK);
   return stripePromise;
 }
 
@@ -33,7 +34,9 @@ function PaymentForm({ onPaid }: { onPaid: () => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PaymentElement />
+      <PaymentElement
+        onLoadError={() => setError('Payment form failed to load. Please refresh and try again.')}
+      />
       {error ? <p className="text-sm text-accent-700">{error}</p> : null}
       <p className="text-xs text-muted">{t('payWithStripe')}</p>
       <button type="button" className="btn btn-primary" disabled={busy} onClick={submit}>

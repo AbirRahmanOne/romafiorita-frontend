@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 
-export type DeliveryType = 'standard' | 'window' | 'exact' | 'courier';
+export type DeliveryType = 'standard' | 'midnight';
+export type ShiftCode = 'MORNING' | 'EVENING';
 
 export interface CartItem {
   key: string;
@@ -25,11 +26,12 @@ export interface CartItem {
   cardMessage: string;
 }
 
+/** A delivery choice carried from the homepage / product page into checkout (re-validated there). */
 export interface DeliveryHint {
-  postcode: string;
+  area?: string;
   date: string;
   type: DeliveryType;
-  slot?: string;
+  shift?: ShiftCode;
 }
 
 interface CartState {

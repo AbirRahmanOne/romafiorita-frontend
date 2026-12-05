@@ -40,7 +40,7 @@ export default async function RomeHub({ params }: { params: Promise<{ locale: Lo
         eyebrow={t('rome.eyebrow', { city })}
         title={t('rome.title', { city })}
         intro={t('rome.intro', { city })}
-        products={getProducts()}
+        products={await getProducts(locale)}
       >
         <nav aria-label={t('rome.areasTitle')} className="mt-10">
           <h2 className="mb-4 font-heading text-2xl">{t('rome.areasTitle')}</h2>
