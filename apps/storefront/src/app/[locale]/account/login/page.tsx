@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/routing';
@@ -8,7 +8,7 @@ import { api, ApiError } from '@/lib/api';
 
 const INPUT = 'min-h-11 rounded-md border border-divider bg-surface px-3 text-base';
 
-export default function LoginPage() {
+function LoginForm() {
   const t = useTranslations('account');
   const locale = useLocale();
   const router = useRouter();
@@ -103,5 +103,14 @@ export default function LoginPage() {
         {t(mode === 'signIn' ? 'noAccount' : 'haveAccount')}
       </button>
     </div>
+  );
+}
+
+// useSearchParams (?next=checkout) needs a Suspense boundary, or the static build fails.
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
