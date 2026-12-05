@@ -4,7 +4,13 @@ import type { Product } from '@rf/mocks';
 import { Link } from '@/i18n/routing';
 
 /** Catalog cards that link to the product page. "from €X" uses the lowest active tier. */
-export async function CatalogGrid({ products, fromLabel }: { products: Product[]; fromLabel: string }) {
+export async function CatalogGrid({
+  products,
+  fromLabel,
+}: {
+  products: Product[];
+  fromLabel: string;
+}) {
   const locale = await getLocale();
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
 

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { settings } from '@rf/mocks';
-import { getProducts } from '@/lib/catalog';
+import { getProducts, pickMostSent } from '@/lib/catalog';
+import { getAreas } from '@/lib/areas';
 import { Hero } from '@/components/sections/hero';
 import { WhereWhenBar } from '@/components/where-when-bar';
 import { Promises } from '@/components/sections/promises';
@@ -34,18 +35,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const { city } = settings;
+  const areas = await getAreas();
 
   return (
     <>
       <Hero city={city} />
-      <WhereWhenBar />
+      <WhereWhenBar areas={areas} />
       <Promises city={city} />
       <OccasionsGrid />
-      <ProductGrid products={getProducts()} />
+      <ProductGrid products={pickMostSent(await getProducts(locale))} />
       <PhotoPromise />
       <ExactTimeSection city={city} />
       <ReviewsSection />
-      <CitiesList city={city} />
+      <CitiesList city={city} areas={areas} />
       <FaqSection city={city} />
     </>
   );

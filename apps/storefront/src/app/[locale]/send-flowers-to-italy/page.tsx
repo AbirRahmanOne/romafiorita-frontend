@@ -39,7 +39,7 @@ export default async function NationalHub({ params }: { params: Promise<{ locale
         eyebrow={t('national.eyebrow')}
         title={t('national.title')}
         intro={t('national.intro')}
-        products={getProducts()}
+        products={await getProducts(locale)}
       >
         <nav aria-label={t('national.citiesTitle')} className="mt-10">
           <h2 className="mb-4 font-heading text-2xl">{t('national.citiesTitle')}</h2>

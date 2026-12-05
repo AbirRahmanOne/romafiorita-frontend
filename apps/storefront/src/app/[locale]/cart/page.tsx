@@ -29,7 +29,8 @@ export default function CartPage() {
           quantity: i.quantity,
           addons: i.addons,
         })),
-        delivery_type: cart.delivery?.type ?? 'standard',
+        delivery_type: cart.delivery?.type === 'midnight' ? 'midnight' : 'standard',
+        delivery_shift: cart.delivery?.shift,
       })
       .then((q) => active && setQuote(q))
       .catch(() => active && setQuote(null));
@@ -45,7 +46,7 @@ export default function CartPage() {
         <EmptyState
           title={t('empty')}
           action={
-            <Link href="/bouquets" className="btn btn-primary">
+            <Link href="/occasions" className="btn btn-primary">
               {t('emptyCta')}
             </Link>
           }
@@ -113,7 +114,11 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between">
               <dt>{t('deliveryLine')}</dt>
-              <dd className="tabular-nums">{t('included')}</dd>
+              <dd className="tabular-nums">
+                {quote.delivery_cents > 0
+                  ? formatMoney(quote.delivery_cents, locale)
+                  : t('included')}
+              </dd>
             </div>
             {quote.time_fee_cents > 0 ? (
               <div className="flex justify-between">

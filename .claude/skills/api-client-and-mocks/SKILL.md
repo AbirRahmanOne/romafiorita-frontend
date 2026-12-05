@@ -24,7 +24,8 @@ description: >-
 
 - Handlers for every endpoint in the API contract (prompt §4 + Addendum D), seeded
   from the design's sample data (products, orders, occasions, insights, keywords).
-- Toggle: `NEXT_PUBLIC_USE_MOCKS` (storefront) / `VITE_USE_MOCKS` (admin). On → start
+- Toggle: `NEXT_PUBLIC_USE_MOCKS` (storefront) / `VITE_USE_MOCKS` (admin; **dev server only**:
+  mocks skip login, so production builds ignore the flag). On → start
   the MSW worker before the app renders.
 - Browser: `setupWorker`; tests/node: `setupServer`. Share handlers between both.
 

@@ -125,7 +125,12 @@ export function PaymentRequestForm({
                 ? 'Edit payment request'
                 : 'New custom order'}
           </h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="h-9 w-9 rounded-lg border border-card">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="h-9 w-9 rounded-lg border border-card"
+          >
             ✕
           </button>
         </div>
@@ -143,7 +148,9 @@ export function PaymentRequestForm({
               <div className="rounded-lg bg-white p-2">
                 <QRCodeSVG value={payUrl} size={120} />
               </div>
-              <p className="text-xs text-muted">Scan to open the secure pay page, or share the link.</p>
+              <p className="text-xs text-muted">
+                Scan to open the secure pay page, or share the link.
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <a
@@ -160,7 +167,11 @@ export function PaymentRequestForm({
               >
                 Send by email
               </a>
-              <button type="button" className="btn btn-secondary" onClick={() => void navigator.clipboard?.writeText(payUrl)}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void navigator.clipboard?.writeText(payUrl)}
+              >
                 Copy link
               </button>
               <button type="button" className="btn btn-secondary" onClick={downloadPdf}>
@@ -168,7 +179,8 @@ export function PaymentRequestForm({
               </button>
             </div>
             <p className="text-xs text-muted">
-              PDF title is “Order summary / Payment request” (not “Invoice” — no VAT number yet); configurable later.
+              PDF title is “Order summary / Payment request” (not “Invoice” — no VAT number yet);
+              configurable later.
             </p>
             <button type="button" className="btn btn-primary self-end" onClick={onClose}>
               Done
@@ -203,7 +215,12 @@ export function PaymentRequestForm({
                     </option>
                   ))}
                 </select>
-                <button type="button" className="btn btn-secondary h-10 text-xs" disabled={!picked} onClick={addFromCatalogue}>
+                <button
+                  type="button"
+                  className="btn btn-secondary h-10 text-xs"
+                  disabled={!picked}
+                  onClick={addFromCatalogue}
+                >
                   Add
                 </button>
               </div>
@@ -214,7 +231,9 @@ export function PaymentRequestForm({
                     value={it.title}
                     placeholder="Custom item (e.g. Bridal bouquet)"
                     onChange={(e) =>
-                      setItems((cur) => cur.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))
+                      setItems((cur) =>
+                        cur.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)),
+                      )
                     }
                     className="h-11 flex-1 rounded-lg border border-card px-3 text-sm"
                   />
@@ -222,7 +241,11 @@ export function PaymentRequestForm({
                     type="number"
                     value={it.price_euros}
                     onChange={(e) =>
-                      setItems((cur) => cur.map((x, j) => (j === i ? { ...x, price_euros: Number(e.target.value) } : x)))
+                      setItems((cur) =>
+                        cur.map((x, j) =>
+                          j === i ? { ...x, price_euros: Number(e.target.value) } : x,
+                        ),
+                      )
                     }
                     className="h-11 w-28 rounded-lg border border-card px-3 text-sm tabular-nums"
                   />
@@ -256,13 +279,20 @@ export function PaymentRequestForm({
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Delivery date
-                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-11 rounded-lg border border-card px-3" />
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="h-11 rounded-lg border border-card px-3"
+                />
               </label>
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Time type
                 <select
                   value={deliveryType}
-                  onChange={(e) => setDeliveryType(e.target.value as (typeof DELIVERY_TYPES)[number])}
+                  onChange={(e) =>
+                    setDeliveryType(e.target.value as (typeof DELIVERY_TYPES)[number])
+                  }
                   className="h-11 rounded-lg border border-card px-3"
                 >
                   {DELIVERY_TYPES.map((d) => (
@@ -279,15 +309,31 @@ export function PaymentRequestForm({
 
             <Field label="Card message" value={message} onChange={setMessage} />
             <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" checked={hideSender} onChange={(e) => setHideSender(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={hideSender}
+                onChange={(e) => setHideSender(e.target.checked)}
+              />
               Hide sender name on the card
             </label>
 
             <fieldset className="grid gap-3 sm:grid-cols-2">
               <legend className="font-semibold">Customer</legend>
-              <Field label="Name" value={customer.name} onChange={(v) => setCustomer((c) => ({ ...c, name: v }))} />
-              <Field label="Email" value={customer.email} onChange={(v) => setCustomer((c) => ({ ...c, email: v }))} />
-              <Field label="WhatsApp (+39…)" value={customer.whatsapp} onChange={(v) => setCustomer((c) => ({ ...c, whatsapp: v }))} />
+              <Field
+                label="Name"
+                value={customer.name}
+                onChange={(v) => setCustomer((c) => ({ ...c, name: v }))}
+              />
+              <Field
+                label="Email"
+                value={customer.email}
+                onChange={(v) => setCustomer((c) => ({ ...c, email: v }))}
+              />
+              <Field
+                label="WhatsApp (+39…)"
+                value={customer.whatsapp}
+                onChange={(v) => setCustomer((c) => ({ ...c, whatsapp: v }))}
+              />
               <label className="flex flex-col gap-1 text-sm font-medium">
                 Language
                 <select
@@ -326,7 +372,9 @@ export function PaymentRequestForm({
 
             <div className="flex items-center justify-between border-t border-card pt-3">
               {editing ? (
-                <span className="text-xs text-[#b45309]">Saving regenerates the link — the old one stops working.</span>
+                <span className="text-xs text-[#b45309]">
+                  Saving regenerates the link — the old one stops working.
+                </span>
               ) : (
                 <span />
               )}
@@ -353,7 +401,15 @@ export function PaymentRequestForm({
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
       {label}

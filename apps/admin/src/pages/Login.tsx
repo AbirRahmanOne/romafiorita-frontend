@@ -1,14 +1,32 @@
-import { type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button, Input } from '@rf/ui';
+import { login } from '@/lib/api';
 
 export function Login() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const raw = useSearchParams()[0].get('next') ?? '/';
+  // Only same-app paths: "//evil.com" or "https://…" would be an open redirect.
+  const next = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/';
 
-  // Phase 4 wires this to POST /v1/admin/auth/login (cookie auth).
-  function onSubmit(e: FormEvent) {
+  const [error, setError] = useState('');
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    navigate('/');
+    const f = new FormData(e.currentTarget);
+    try {
+      await login(String(f.get('email')), String(f.get('password')));
+      await qc.resetQueries({ queryKey: ['me'] });
+      navigate(next, { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message === 'locked'
+          ? 'Too many attempts. Try later.'
+          : 'Wrong email or password.',
+      );
+    }
   }
 
   return (
@@ -34,6 +52,11 @@ export function Login() {
             className="mt-1"
           />
         </label>
+        {error ? (
+          <p role="alert" className="text-sm text-[#b91c1c]">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" className="w-full">
           Sign in
         </Button>

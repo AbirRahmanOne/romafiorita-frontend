@@ -6,7 +6,12 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: '*.s3.*.amazonaws.com' }, // product photos (S3)
+      { protocol: 'https', hostname: '*.s3.amazonaws.com' },
+      { protocol: 'https', hostname: 's3.*.amazonaws.com' }, // path-style signed URLs
+    ],
   },
   transpilePackages: ['@rf/ui', '@rf/api-client', '@rf/mocks'],
 };

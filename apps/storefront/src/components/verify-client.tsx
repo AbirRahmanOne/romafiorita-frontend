@@ -25,7 +25,12 @@ export function VerifyClient() {
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t('orderNumber')}
-          <Input value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} placeholder="RF-2026-…" required />
+          <Input
+            value={orderNumber}
+            onChange={(e) => setOrderNumber(e.target.value)}
+            placeholder="RF-2026-…"
+            required
+          />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t('email')}

@@ -12,7 +12,8 @@ export async function Hero({ city }: { city: string }) {
             {t('eyebrow', { city })}
           </span>
           <h1 className="text-balance text-6xl font-normal leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-            {t('titleLead')} <em className="text-accent-700">{t('titleAccent')}</em> {t('titleRest')}
+            {t('titleLead')} <em className="text-accent-700">{t('titleAccent')}</em>{' '}
+            {t('titleRest')}
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-muted">{t('subtitle')}</p>
           <div className="flex flex-wrap gap-2.5">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatMoney } from '@rf/ui';
@@ -9,7 +9,16 @@ import { useCart } from '@/lib/cart';
 import { useRouter } from '@/i18n/routing';
 import { DeliveryChecker, type DeliverySelection } from './delivery-checker';
 
-export function ProductDetail({ product, addons }: { product: Product; addons: Addon[] }) {
+export function ProductDetail({
+  product,
+  addons,
+  perfectFor,
+}: {
+  product: Product;
+  addons: Addon[];
+  /** "Perfect for" occasion chips, rendered by the server page. */
+  perfectFor?: ReactNode;
+}) {
   const t = useTranslations('product');
   const locale = useLocale();
   const cart = useCart();
@@ -45,10 +54,10 @@ export function ProductDetail({ product, addons }: { product: Product; addons: A
     });
     if (delivery) {
       cart.setDelivery({
-        postcode: delivery.postcode,
+        area: delivery.area,
         date: delivery.date,
         type: delivery.type,
-        slot: delivery.slot,
+        shift: delivery.shift,
       });
     }
     router.push('/cart');
@@ -73,6 +82,7 @@ export function ProductDetail({ product, addons }: { product: Product; addons: A
         <div>
           <h1 className="font-heading text-5xl leading-none">{product.name}</h1>
           <p className="mt-2 text-muted">{product.subtitle}</p>
+          {perfectFor}
         </div>
 
         {/* Tier selector */}
@@ -119,7 +129,10 @@ export function ProductDetail({ product, addons }: { product: Product; addons: A
           <legend className="mb-2 text-sm font-medium">{t('addonsTitle')}</legend>
           <div className="flex flex-col gap-2">
             {addons.map((a) => (
-              <label key={a.id} className="flex min-h-11 items-center justify-between gap-2 text-sm">
+              <label
+                key={a.id}
+                className="flex min-h-11 items-center justify-between gap-2 text-sm"
+              >
                 <span className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -167,7 +180,7 @@ export function ProductDetail({ product, addons }: { product: Product; addons: A
         {/* Delivery checker */}
         <div className="rounded-md border border-divider p-4">
           <p className="mb-3 font-heading text-xl">{t('deliveryTitle')}</p>
-          <DeliveryChecker onChange={setDelivery} />
+          <DeliveryChecker initial={cart.delivery} onChange={setDelivery} />
         </div>
 
         <button type="button" className="btn btn-primary text-base" onClick={addToBasket}>

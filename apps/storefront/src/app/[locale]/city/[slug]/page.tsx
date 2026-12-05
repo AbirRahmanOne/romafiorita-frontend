@@ -47,7 +47,10 @@ export default async function CityPage({
       <JsonLd
         data={breadcrumbLd([
           { name: 'Home', path: pathFor(locale, '/') },
-          { name: city.name, path: pathFor(locale, { pathname: '/city/[slug]', params: { slug } }) },
+          {
+            name: city.name,
+            path: pathFor(locale, { pathname: '/city/[slug]', params: { slug } }),
+          },
         ])}
       />
       <JsonLd data={floristLd(city.name)} />
@@ -55,7 +58,7 @@ export default async function CityPage({
         eyebrow={city.name}
         title={t('city.title', { city: city.name })}
         intro={t('city.intro', { city: city.name })}
-        products={getProducts()}
+        products={await getProducts(locale)}
       />
     </>
   );

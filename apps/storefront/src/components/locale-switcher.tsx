@@ -1,7 +1,8 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import { occasions } from '@rf/mocks';
 import { usePathname, useRouter } from '@/i18n/routing';
 
 /** EN/IT switch that keeps the current path (incl. dynamic params) via the slug map. */
@@ -10,12 +11,21 @@ export function LocaleSwitcher() {
   const pathname = usePathname();
   const params = useParams();
   const router = useRouter();
+  const search = useSearchParams();
   const other = locale === 'en' ? 'it' : 'en';
 
   function switchTo() {
+    // occasion slugs are localised (love-anniversary ↔ amore-anniversario)
+    const next: Record<string, unknown> = { ...params };
+    if (pathname === '/occasions/[slug]' && typeof params.slug === 'string') {
+      const o = occasions.find((x) => x.slug === params.slug || x.slug_it === params.slug);
+      if (o) next.slug = other === 'it' ? o.slug_it : o.slug;
+    }
     router.replace(
-      // params carries dynamic segments (e.g. slug) for the current route
-      { pathname, params } as Parameters<typeof router.replace>[0],
+      // params carries dynamic segments (e.g. slug); the query keeps the active filters
+      { pathname, params: next, query: Object.fromEntries(search) } as Parameters<
+        typeof router.replace
+      >[0],
       { locale: other },
     );
   }

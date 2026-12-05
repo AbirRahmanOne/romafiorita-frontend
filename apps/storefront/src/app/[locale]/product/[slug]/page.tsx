@@ -2,22 +2,34 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { products } from '@rf/mocks';
-import { getAddons, getProduct, getRelated } from '@/lib/catalog';
+import {
+  getAddons,
+  getMoreForOccasion,
+  getOccasions,
+  getProduct,
+  getProducts,
+} from '@/lib/catalog';
+import { productOccasions } from '@rf/mocks';
+import { breadcrumbLd } from '@/lib/seo';
+import { getPathname, type Locale } from '@/i18n/routing';
+import { ProductCrumbs } from '@/components/listing/product-crumbs';
 import { Link } from '@/i18n/routing';
 import { ProductDetail } from '@/components/product-detail';
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+// Unlisted/new slugs render on demand and are cached (dynamicParams default true).
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
 }
+
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-  const product = getProduct(slug);
+  const { locale, slug } = await params;
+  const product = await getProduct(slug, locale);
   if (!product) return {};
   return {
     title: product.name,
@@ -33,12 +45,37 @@ export default async function ProductPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const product = getProduct(slug);
+  const product = await getProduct(slug, locale);
   if (!product) notFound();
 
   const t = await getTranslations('product');
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' });
-  const related = getRelated(slug);
+  const occasions = await getOccasions(locale);
+  const mine = productOccasions(product)
+    .map((id) => occasions.find((o) => o.id === id))
+    .filter((o): o is NonNullable<typeof o> => !!o);
+  const primary = mine[0];
+  const related = primary ? await getMoreForOccasion(primary.id, slug, 4, locale) : [];
+  const loc = locale as Locale;
+  const crumbLd = breadcrumbLd([
+    { name: 'Home', path: getPathname({ locale: loc, href: '/' }) },
+    { name: t('crumbOccasions'), path: getPathname({ locale: loc, href: '/occasions' }) },
+    ...(primary
+      ? [
+          {
+            name: primary.name,
+            path: getPathname({
+              locale: loc,
+              href: { pathname: '/occasions/[slug]', params: { slug: primary.slug } },
+            }),
+          },
+        ]
+      : []),
+    {
+      name: product.name,
+      path: getPathname({ locale: loc, href: { pathname: '/product/[slug]', params: { slug } } }),
+    },
+  ]);
   const active = product.variants.filter((v) => v.active);
   const low = Math.min(...active.map((v) => v.price_cents)) / 100;
   const high = Math.max(...active.map((v) => v.price_cents)) / 100;
@@ -64,11 +101,44 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductDetail product={product} addons={getAddons()} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbLd) }}
+      />
+      <ProductCrumbs
+        productName={product.name}
+        occasions={occasions.map((o) => ({ id: o.id, slug: o.slug, name: o.name }))}
+        primaryId={primary?.id}
+      />
+      <ProductDetail
+        product={product}
+        addons={await getAddons()}
+        perfectFor={
+          mine.length ? (
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-medium">{t('perfectFor')}</p>
+              <ul className="flex flex-wrap gap-2">
+                {mine.map((o) => (
+                  <li key={o.id}>
+                    <Link
+                      href={{ pathname: '/occasions/[slug]', params: { slug: o.slug } }}
+                      className="inline-flex min-h-11 items-center rounded-full border border-divider px-4 text-sm hover:border-accent"
+                    >
+                      {o.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null
+        }
+      />
 
       {related.length ? (
         <section className="mt-20">
-          <h2 className="mb-6 font-heading text-3xl">{t('relatedTitle')}</h2>
+          <h2 className="mb-6 font-heading text-3xl">
+            {t('moreFor', { occasion: primary!.name })}
+          </h2>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
             {related.map((p) => {
               const activeR = p.variants.filter((v) => v.active);

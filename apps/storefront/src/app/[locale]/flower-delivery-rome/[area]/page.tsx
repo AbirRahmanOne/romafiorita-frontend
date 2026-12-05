@@ -57,7 +57,7 @@ export default async function AreaPage({
         eyebrow={city}
         title={t('area.title', { area: found.name, city })}
         intro={t('area.intro', { area: found.name, city })}
-        products={getProducts()}
+        products={await getProducts(locale)}
       />
     </>
   );

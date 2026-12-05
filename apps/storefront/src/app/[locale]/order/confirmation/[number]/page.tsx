@@ -18,7 +18,11 @@ export default function ConfirmationPage() {
     const stored = sessionStorage.getItem(`rf-token-${number}`);
     setToken(stored);
     // Items come from the order (backend) so product + tier show here too.
-    if (stored) api.track(stored).then((r) => setItems(r.items)).catch(() => {});
+    if (stored)
+      api
+        .track(stored)
+        .then((r) => setItems(r.items))
+        .catch(() => {});
   }, [number]);
 
   return (

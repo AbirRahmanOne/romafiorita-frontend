@@ -1,6 +1,8 @@
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { LocaleSwitcher } from './locale-switcher';
+import { CartButton } from './cart-button';
 
 const iconProps = {
   width: 18,
@@ -25,13 +27,6 @@ const AccountIcon = () => (
     <path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" />
   </svg>
 );
-const CartIcon = () => (
-  <svg {...iconProps}>
-    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-    <path d="M3 6h18" />
-    <path d="M16 10a4 4 0 0 1-8 0" />
-  </svg>
-);
 
 /** Sticky header. No "Admin" link on the public site (content/prompt rule). */
 export async function SiteHeader() {
@@ -45,10 +40,13 @@ export async function SiteHeader() {
           Roma <em className="not-italic text-accent">Fiorita</em>
         </Link>
         <nav className="mr-auto flex flex-wrap gap-5 text-sm">
-          <Link href="/" className="whitespace-nowrap hover:text-accent-700">
+          <Link href="/occasions" className="whitespace-nowrap hover:text-accent-700">
             {t('occasions')}
           </Link>
-          <Link href="/bouquets" className="whitespace-nowrap hover:text-accent-700">
+          <Link
+            href={{ pathname: '/occasions', query: { arrangement: 'bouquet' } }}
+            className="whitespace-nowrap hover:text-accent-700"
+          >
             {t('bouquets')}
           </Link>
           <Link href="/flower-delivery-rome" className="whitespace-nowrap text-accent-700">
@@ -59,17 +57,17 @@ export async function SiteHeader() {
           </Link>
         </nav>
         <div className="flex items-center gap-1.5">
-          <LocaleSwitcher />
+          {/* reads search params → must not block static prerendering */}
+          <Suspense fallback={null}>
+            <LocaleSwitcher />
+          </Suspense>
           <button type="button" className="btn btn-icon" aria-label={h('search')}>
             <SearchIcon />
           </button>
-          <button type="button" className="btn btn-icon" aria-label={h('account')}>
+          <Link href="/account" className="btn btn-icon" aria-label={h('account')}>
             <AccountIcon />
-          </button>
-          <button type="button" className="btn btn-secondary ml-2 gap-2" aria-label={h('cart')}>
-            <CartIcon />
-            <span className="tabular-nums">{h('cartCount', { count: 0 })}</span>
-          </button>
+          </Link>
+          <CartButton />
         </div>
       </div>
     </header>

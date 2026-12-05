@@ -22,7 +22,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   // Contact channels come from config — each is hidden until the client provides it
   // (content-rules). No details yet → show the placeholder note.
-  const hasAny = business.whatsapp || business.phone || business.pec;
+  const hasAny = business.whatsapp || business.phone || business.email;
 
   return (
     <ProsePage title={t('title')} lead={t('lead')}>
@@ -42,11 +42,11 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           </a>
         ) : null}
       </div>
-      {business.pec ? (
+      {business.email ? (
         <p>
           {t('emailLabel')}:{' '}
-          <a className="text-accent-700 underline" href={`mailto:${business.pec}`}>
-            {business.pec}
+          <a className="text-accent-700 underline" href={`mailto:${business.email}`}>
+            {business.email}
           </a>
         </p>
       ) : null}

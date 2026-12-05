@@ -1,6 +1,43 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { adminApi, type CreatePaymentRequest, type ProductRow, type Settings } from './api';
+import {
+  adminApi,
+  me,
+  type CreatePaymentRequest,
+  type Role,
+  type DeliveryArea,
+  type ProductRow,
+  type Settings,
+} from './api';
 import type { Tier } from '@rf/mocks';
+
+/** Signed-in staff member. No retry: a 401 means "go to login", not "try again". */
+export function useMe() {
+  return useQuery({ queryKey: ['me'], queryFn: me, retry: false, staleTime: 5 * 60_000 });
+}
+
+/** Settings → Staff (OWNER only). */
+export function useStaff(enabled: boolean) {
+  return useQuery({ queryKey: ['staff'], queryFn: adminApi.staff, enabled });
+}
+export function useStaffMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      op:
+        | { kind: 'create'; body: { name: string; email: string; role: Role; password: string } }
+        | {
+            kind: 'update';
+            id: number;
+            patch: Partial<{ name: string; role: Role; is_active: boolean; password: string }>;
+          },
+    ): Promise<unknown> =>
+      op.kind === 'create' ? adminApi.createStaff(op.body) : adminApi.updateStaff(op.id, op.patch),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['staff'] });
+      void qc.invalidateQueries({ queryKey: ['me'] });
+    },
+  });
+}
 
 export function useDashboard() {
   return useQuery({ queryKey: ['dashboard'], queryFn: adminApi.dashboard });
@@ -44,6 +81,14 @@ export function usePatchProduct() {
   });
 }
 
+export function useCreateProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Partial<ProductRow>) => adminApi.createProduct(body),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['products'] }),
+  });
+}
+
 export function useBulkPrice() {
   const qc = useQueryClient();
   return useMutation({
@@ -56,7 +101,10 @@ export function useBulkPrice() {
 }
 
 export function usePayments(source: string, status: string) {
-  return useQuery({ queryKey: ['payments', source, status], queryFn: () => adminApi.payments(source, status) });
+  return useQuery({
+    queryKey: ['payments', source, status],
+    queryFn: () => adminApi.payments(source, status),
+  });
 }
 export function usePayouts() {
   return useQuery({ queryKey: ['payouts'], queryFn: adminApi.payouts });
@@ -76,8 +124,15 @@ export function usePaymentAction() {
 export function useRefundPayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, amount_cents, reason }: { id: string; amount_cents: number; reason: string }) =>
-      adminApi.refundPayment(id, amount_cents, reason),
+    mutationFn: ({
+      id,
+      amount_cents,
+      reason,
+    }: {
+      id: string;
+      amount_cents: number;
+      reason: string;
+    }) => adminApi.refundPayment(id, amount_cents, reason),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['payments'] }),
   });
 }
@@ -97,8 +152,33 @@ export function usePatchSettings() {
   });
 }
 
+/** Settings → Delivery areas (admin CRUD). Every change refetches the list. */
+export function useAreas() {
+  return useQuery({ queryKey: ['areas'], queryFn: adminApi.areas });
+}
+export function useAreaMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (
+      op:
+        | { kind: 'create'; body: Omit<DeliveryArea, 'id'> }
+        | { kind: 'update'; id: number; patch: Partial<Omit<DeliveryArea, 'id'>> }
+        | { kind: 'delete'; id: number },
+    ): Promise<unknown> =>
+      op.kind === 'create'
+        ? adminApi.createArea(op.body)
+        : op.kind === 'update'
+          ? adminApi.updateArea(op.id, op.patch)
+          : adminApi.deleteArea(op.id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['areas'] }),
+  });
+}
+
 export function usePaymentRequests(status: string) {
-  return useQuery({ queryKey: ['payment-requests', status], queryFn: () => adminApi.paymentRequests(status) });
+  return useQuery({
+    queryKey: ['payment-requests', status],
+    queryFn: () => adminApi.paymentRequests(status),
+  });
 }
 export function useCreatePaymentRequest() {
   const qc = useQueryClient();
@@ -127,4 +207,8 @@ export function useUpdatePaymentRequest() {
       adminApi.updatePaymentRequest(id, body),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['payment-requests'] }),
   });
+}
+
+export function useCustomers() {
+  return useQuery({ queryKey: ['customers'], queryFn: adminApi.customers });
 }
