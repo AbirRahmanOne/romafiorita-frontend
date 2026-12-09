@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, type Locale } from '@/i18n/routing';
@@ -11,19 +12,32 @@ import { EMPTY_STATE } from '@/lib/listing-url';
  * param carries that exact URL (filters included); otherwise fall back to the primary
  * occasion. `from` is only honoured if it is one of our own listing paths.
  */
-export function ProductCrumbs({
-  productName,
-  occasions,
-  primaryId,
-}: {
+interface Props {
   productName: string;
   occasions: ListingOccasion[];
   primaryId?: string;
-}) {
+}
+
+/**
+ * useSearchParams() needs a Suspense boundary or the product page can't prerender.
+ * The fallback is the same crumbs without `from`, so static HTML keeps the full breadcrumb.
+ */
+export function ProductCrumbs(props: Props) {
+  return (
+    <Suspense fallback={<Crumbs {...props} from="" />}>
+      <CrumbsWithFrom {...props} />
+    </Suspense>
+  );
+}
+
+function CrumbsWithFrom(props: Props) {
+  return <Crumbs {...props} from={useSearchParams().get('from') ?? ''} />;
+}
+
+function Crumbs({ productName, occasions, primaryId, from }: Props & { from: string }) {
   const t = useTranslations('listing');
   const p = useTranslations('product');
   const locale = useLocale() as Locale;
-  const from = useSearchParams().get('from') ?? '';
 
   const fromPath = from.split('?')[0];
   const isOwn = from.startsWith('/') && !from.startsWith('//');

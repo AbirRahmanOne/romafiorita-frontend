@@ -1,7 +1,7 @@
 # Admin SPA → Cloudflare Workers static assets. `pnpm --filter admin build` then
 # `wrangler deploy`. SPA fallback serves index.html for client-side routes.
 name = "romafiorita-admin"
-compatibility_date = "2024-12-30"
+compatibility_date = "2026-11-18"
 
 [assets]
 directory = "./dist"
